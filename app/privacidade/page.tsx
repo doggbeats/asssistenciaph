@@ -1,12 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { brand, social } from "@/data/site";
+import { brand, social, socialImage } from "@/data/site";
 import { quoteWhatsAppUrl, whatsappUrl } from "@/lib/whatsapp";
+
+const pageDescription =
+  "Como o site e o chat da CODE_PH tratam dados pessoais, histórico de conversa e informações de contato.";
 
 export const metadata: Metadata = {
   title: "Privacidade e LGPD",
-  description:
-    "Como o site e o assistente virtual da CODE_PH tratam dados pessoais, histórico de conversa e informações de contato.",
+  description: pageDescription,
+  alternates: {
+    canonical: "/privacidade",
+  },
+  openGraph: {
+    title: "Privacidade e LGPD — CODE_PH",
+    description: pageDescription,
+    url: "/privacidade",
+    siteName: brand.name,
+    locale: "pt_BR",
+    type: "website",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacidade e LGPD — CODE_PH",
+    description: pageDescription,
+    images: [socialImage],
+  },
 };
 
 const contactMessage = "Olá, CODE_PH! Gostaria de falar sobre privacidade e meus dados.";
@@ -28,13 +48,13 @@ export default function PrivacidadePage() {
           </h1>
 
           <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-neutral-400">
-            Esta página explica como o site da CODE_PH e o assistente virtual tratam
-            informações. O objetivo é ser direto: o assistente não guarda o histórico
+            Esta página explica como o site da CODE_PH e o chat tratam
+            informações. O objetivo é ser direto: o chat não guarda o histórico
             completo da conversa.
           </p>
 
           <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-            Última atualização: 25/10/2026
+            Última atualização: 14/12/2026
           </p>
         </div>
       </div>
@@ -46,7 +66,7 @@ export default function PrivacidadePage() {
               01 — Quem trata os dados
             </h2>
             <p className="mt-3">
-              O site e o assistente virtual são operados por{" "}
+              O site e o chat são operados por{" "}
               <strong className="font-semibold text-ink">{brand.legalName}</strong>. O contato
               para assuntos de privacidade pode ser feito pelo WhatsApp comercial ou pelo
               Instagram {social.instagram.label}.
@@ -55,10 +75,10 @@ export default function PrivacidadePage() {
 
           <section data-scroll-reveal>
             <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">
-              02 — O que o assistente virtual faz
+              02 — O que o chat faz
             </h2>
             <p className="mt-3">
-              O assistente recebe a mensagem que você escreve e as mensagens anteriores
+              O chat recebe a mensagem que você escreve e as mensagens anteriores
               desta mesma sessão para entender o contexto do atendimento. A resposta é
               montada com base na base de conhecimento pública da CODE_PH: serviços,
               condições comerciais publicadas e perguntas frequentes.
@@ -76,7 +96,7 @@ export default function PrivacidadePage() {
               03 — Limite de uso e segurança
             </h2>
             <p className="mt-3">
-              Para evitar abuso, automatização e sobrecarga, cada requisição ao assistente
+              Para evitar abuso, automatização e sobrecarga, cada requisição ao chat
               passa por um limite de mensagens por minuto e por dia. Para isso, o servidor
               usa temporariamente um identificador derivado do endereço IP, protegido por
               hash com salt aleatório. O endereço IP em texto puro não é armazenado pela
@@ -89,12 +109,20 @@ export default function PrivacidadePage() {
               (HttpOnly), só é enviado para o próprio domínio (SameSite) e expira em até
               duas horas. Ele não identifica o visitante, não é usado para publicidade ou
               análise de navegação e não exige consentimento, por ser necessário para o
-              funcionamento seguro do assistente.
+              funcionamento seguro do chat.
+            </p>
+            <p className="mt-3">
+              Ao abrir o site pela primeira vez, você vê um aviso de cookies. A sua
+              escolha (aceitar ou manter apenas essenciais) fica salva apenas no seu
+              navegador, no armazenamento local (localStorage), para não repetir o aviso.
+              Você pode mudar essa escolha a qualquer momento pelo botão “Preferências de
+              cookies” no rodapé. A CODE_PH não usa cookies de publicidade, rastreamento
+              ou análise de navegação.
             </p>
             <p className="mt-3">
               A infraestrutura de hospedagem pode registrar dados técnicos de acesso, como
               endereço IP, data e hora, em logs operacionais, conforme a configuração do
-              provedor. Esses registros não incluem o conteúdo das mensagens do assistente.
+              provedor. Esses registros não incluem o conteúdo das mensagens do chat.
             </p>
           </section>
 
@@ -111,7 +139,7 @@ export default function PrivacidadePage() {
               são enviados.
             </p>
             <p className="mt-3">
-              Se nenhum provedor estiver configurado, o assistente funciona de forma local e
+              Se nenhum provedor estiver configurado, o chat funciona de forma local e
               determinística, sem enviar a conversa a terceiros.
             </p>
           </section>
@@ -126,6 +154,12 @@ export default function PrivacidadePage() {
               CODE_PH solicita apenas os dados necessários pelo canal oficial de
               atendimento.
             </p>
+            <p className="mt-3">
+              O PH não compartilha dados de outros clientes, listas de clientes,
+              informações internas, credenciais ou dados de colaboradores. Se um pedido
+              assim for feito, ela recusa com educação e continua o atendimento nos
+              assuntos da CODE_PH.
+            </p>
           </section>
 
           <section data-scroll-reveal>
@@ -133,7 +167,7 @@ export default function PrivacidadePage() {
               06 — Orçamento e WhatsApp
             </h2>
             <p className="mt-3">
-              O assistente não envia mensagens para o WhatsApp sozinho. Os botões de
+              O chat não envia mensagens para o WhatsApp sozinho. Os botões de
               orçamento abrem o aplicativo com uma mensagem inicial; nada é transmitido
               automaticamente. Você revisa e confirma o envio no próprio WhatsApp. Ao
               continuar por lá, valem também as políticas e os termos do aplicativo.
@@ -148,7 +182,7 @@ export default function PrivacidadePage() {
               Nos termos da Lei Geral de Proteção de Dados (LGPD), você pode solicitar
               informações sobre o tratamento, correção, anonimização ou eliminação de dados
               pessoais que a CODE_PH eventualmente mantenha em seus canais de atendimento.
-              Como o assistente não persiste a conversa, não há histórico de chat a ser
+              Como o chat não persiste a conversa, não há histórico de chat a ser
               exportado ou apagado pela aplicação.
             </p>
             <p className="mt-3">

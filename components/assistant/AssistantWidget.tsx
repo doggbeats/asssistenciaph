@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { RotateCcw, X } from "lucide-react";
+import ChatComposer, { type ChatMessage } from "@/components/ui/chat-composer";
 import { cn } from "@/lib/cn";
 import {
   ASSISTANT_GREETING,
   ASSISTANT_PRIVACY_NOTE,
-  INITIAL_OPTIONS,
 } from "@/lib/assistant/labels";
 import type {
   AssistantAction,
@@ -25,6 +26,7 @@ interface UiMessage {
   quickReplies?: string[];
   needsHumanConfirmation?: boolean;
   error?: boolean;
+  stopped?: boolean;
 }
 
 interface FailedRequest {
@@ -46,6 +48,38 @@ class AssistantRequestError extends Error {
 
 const MAX_MESSAGE_LENGTH = 800;
 const REQUEST_TIMEOUT_MS = 25_000;
+
+/** Pausa de "leitura e digitação" antes de mostrar a resposta. */
+const THINK_DELAY_MS = 900;
+const PER_CHAR_DELAY_MS = 12;
+const MAX_TYPING_DELAY_MS = 4_000;
+const JITTER_MS = 500;
+
+function humanReplyDelay(reply: string): number {
+  const typing = Math.min(MAX_TYPING_DELAY_MS, reply.length * PER_CHAR_DELAY_MS);
+  return Math.round(THINK_DELAY_MS + typing + Math.random() * JITTER_MS);
+}
+
+function waitWithAbort(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+
+    let timer = 0;
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+
+    timer = window.setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
 
 /**
  * Envia a mensagem com o token CSRF. Se o servidor recusar o token (cookie
@@ -95,7 +129,6 @@ function createGreeting(): UiMessage {
     id: "welcome",
     role: "assistant",
     content: ASSISTANT_GREETING,
-    quickReplies: INITIAL_OPTIONS,
   };
 }
 
@@ -156,54 +189,112 @@ function parseApiError(payload: unknown, status: number): AssistantRequestError 
   );
 }
 
-function ChatIcon({ size = 24 }: { size?: number }) {
+function PHCharacter({ size = 28 }: { size?: number }) {
+  const width = Math.round(size * 0.86);
   return (
     <svg
-      width={size}
+      width={width}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox="0 0 32 40"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="square"
       aria-hidden="true"
+      className="ph-character"
     >
-      <path d="M4 5.5h16v11H9l-5 3.5v-14.5Z" />
-      <path d="M8 9.5h8M8 12.5h5" />
-    </svg>
-  );
-}
+      <g className="ph-bob">
+        {/* Black power */}
+        <circle cx="16" cy="10.6" r="8" fill="#1E1A17" />
+        <circle cx="9.8" cy="8.4" r="2.3" fill="#1E1A17" />
+        <circle cx="22.2" cy="8.4" r="2.3" fill="#1E1A17" />
+        <circle cx="8.8" cy="12.6" r="2.1" fill="#1E1A17" />
+        <circle cx="23.2" cy="12.6" r="2.1" fill="#1E1A17" />
+        <circle cx="11.6" cy="4.6" r="2.2" fill="#1E1A17" />
+        <circle cx="16" cy="3.8" r="2.3" fill="#1E1A17" />
+        <circle cx="20.4" cy="4.6" r="2.2" fill="#1E1A17" />
 
-function SendIcon() {
-  return (
-    <svg
-      width="19"
-      height="19"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="square"
-      aria-hidden="true"
-    >
-      <path d="M3.5 12h16M13 5.5l6.5 6.5L13 18.5" />
+        {/* Camiseta */}
+        <path d="M12 18.8h8l1.2 6.7H10.8L12 18.8Z" fill="#2D8CDA" />
+        <path d="M14.6 18.8h2.8l.4 2.1h-3.6l.4-2.1Z" fill="#3BA0E8" />
+        <rect x="12.6" y="21.2" width="6.8" height="3" rx="0.8" fill="#F7F2E8" />
+        <text
+          x="16"
+          y="23.6"
+          textAnchor="middle"
+          fontSize="2.8"
+          fontWeight="800"
+          fill="#1E5FA3"
+          fontFamily="Arial, sans-serif"
+        >
+          PH
+        </text>
+
+        {/* Shorts */}
+        <path d="M10.8 25.5h10.4l-0.8 7.5H11.6l-0.8-7.5Z" fill="#3E4C61" />
+        <path d="M16 26v6.9" stroke="#2B3545" strokeWidth="0.6" />
+
+        {/* Pescoço */}
+        <path d="M14.7 16.4h2.6v2.8h-2.6z" fill="#7A4B2F" />
+
+        {/* Braço esquerdo (acena) */}
+        <g className="ph-arm">
+          <path d="M12.3 20.2 8.4 17.5" stroke="#7A4B2F" strokeWidth="1.7" strokeLinecap="round" />
+          <circle cx="8" cy="17.2" r="1.05" fill="#7A4B2F" />
+        </g>
+
+        {/* Braço direito */}
+        <path d="M19.7 20.2 23.6 23.6" stroke="#7A4B2F" strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="24" cy="23.9" r="1.05" fill="#7A4B2F" />
+
+        {/* Cabeça grande de criança */}
+        <circle cx="16" cy="12.2" r="5.6" fill="#8B5A3C" />
+
+        {/* Franja do black power */}
+        <path d="M10.9 11.7c.4-3.2 2.3-5.3 5.1-5.3s4.7 2.1 5.1 5.3c-1 .9-2.2 1.4-3.5 1.6-.2-1.1-.6-1.9-1.2-2.5-.9 1.3-2.2 2.1-4 2.4-.6-.3-1.1-.8-1.5-1.5Z" fill="#1E1A17" />
+
+        {/* Brinco argola */}
+        <circle cx="10.8" cy="13.4" r="0.7" stroke="#F2C94C" strokeWidth="0.5" />
+        <circle cx="21.2" cy="13.4" r="0.7" stroke="#F2C94C" strokeWidth="0.5" />
+
+        {/* Rosto */}
+        <path d="M13.1 11.3c.5-.3 1.1-.4 1.6-.2" stroke="#3A2418" strokeWidth="0.55" strokeLinecap="round" />
+        <path d="M18.9 11.3c-.5-.3-1.1-.4-1.6-.2" stroke="#3A2418" strokeWidth="0.55" strokeLinecap="round" />
+        <circle cx="14" cy="12.7" r="0.8" fill="#2A1A14" />
+        <circle cx="18" cy="12.7" r="0.8" fill="#2A1A14" />
+        <circle cx="14.34" cy="12.44" r="0.24" fill="#fff" />
+        <circle cx="18.34" cy="12.44" r="0.24" fill="#fff" />
+        <path d="M15.9 13.5v0.9" stroke="#6A3F2E" strokeWidth="0.55" strokeLinecap="round" />
+        <path d="M14.9 15.1c.7.6 1.5.6 2.2 0" stroke="#8C4A5A" strokeWidth="0.75" strokeLinecap="round" />
+        <circle cx="12.9" cy="14.1" r="0.7" fill="#C97A8A" opacity="0.55" />
+        <circle cx="19.1" cy="14.1" r="0.7" fill="#C97A8A" opacity="0.55" />
+      </g>
+
+      {/* Pernas */}
+      <g className="ph-leg ph-leg-left">
+        <path d="M14.4 33v3.4" stroke="#8B5A3C" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M13 36.4h3" stroke="#5A3A32" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+      <g className="ph-leg ph-leg-right">
+        <path d="M17.6 33v3.4" stroke="#8B5A3C" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M16.2 36.4h3" stroke="#5A3A32" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+      <g className="ph-leg ph-leg-back" opacity="0">
+        <path d="M0 0" />
+      </g>
     </svg>
   );
 }
 
 export default function AssistantWidget() {
   const [open, setOpen] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [phNear, setPhNear] = useState(false);
   const [messages, setMessages] = useState<UiMessage[]>(() => [createGreeting()]);
-  const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
   const idCounter = useRef(0);
   const lastFailed = useRef<FailedRequest | null>(null);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const focusInputOnOpen = useRef(false);
+  const controllerRef = useRef<AbortController | null>(null);
+  const cancelledRef = useRef(false);
+  const [focusInputOnOpen, setFocusInputOnOpen] = useState(false);
   const autoOpenHandled = useRef(false);
 
   const nextId = useCallback((prefix: string) => {
@@ -213,16 +304,14 @@ export default function AssistantWidget() {
 
   const openPanel = useCallback((focusInput = false) => {
     autoOpenHandled.current = true;
-    focusInputOnOpen.current = focusInput;
+    setFocusInputOnOpen(focusInput);
     setOpen(true);
-    setMinimized(false);
   }, []);
 
   const closePanel = useCallback(() => {
     autoOpenHandled.current = true;
-    focusInputOnOpen.current = false;
+    setFocusInputOnOpen(false);
     setOpen(false);
-    setMinimized(false);
   }, []);
 
   useEffect(() => {
@@ -251,7 +340,6 @@ export default function AssistantWidget() {
 
     lastFailed.current = null;
     setMessages([createGreeting()]);
-    setInput("");
     setCooldown(0);
     setSending(false);
   }, [messages.length]);
@@ -259,7 +347,9 @@ export default function AssistantWidget() {
   const runRequest = useCallback(
     async (text: string, history: AssistantHistoryMessage[]) => {
       setSending(true);
+      cancelledRef.current = false;
       const controller = new AbortController();
+      controllerRef.current = controller;
       const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
@@ -270,6 +360,11 @@ export default function AssistantWidget() {
             "Recebi uma resposta inesperada. Tente novamente em instantes.",
           );
         }
+
+        // Libera o timeout da rede antes da pausa: o "digitando" pode ser mais
+        // longo que o tempo de resposta do provedor.
+        window.clearTimeout(timeout);
+        await waitWithAbort(humanReplyDelay(payload.reply), controller.signal);
 
         lastFailed.current = null;
         setMessages((current) => [
@@ -288,26 +383,40 @@ export default function AssistantWidget() {
         const aborted = error instanceof DOMException && error.name === "AbortError";
         const requestError = error instanceof AssistantRequestError ? error : null;
 
-        if (requestError?.retryAfterSeconds) {
-          setCooldown(Math.max(1, requestError.retryAfterSeconds));
+        if (aborted && cancelledRef.current) {
+          lastFailed.current = null;
+          setMessages((current) => [
+            ...current,
+            {
+              id: nextId("assistant"),
+              role: "assistant",
+              content: "Resposta interrompida.",
+              stopped: true,
+            },
+          ]);
+        } else {
+          if (requestError?.retryAfterSeconds) {
+            setCooldown(Math.max(1, requestError.retryAfterSeconds));
+          }
+
+          lastFailed.current = { text, history };
+
+          setMessages((current) => [
+            ...current,
+            {
+              id: nextId("error"),
+              role: "assistant",
+              content: aborted
+                ? "A resposta demorou mais do que o esperado. Verifique sua conexão e tente novamente."
+                : requestError?.message ??
+                  "Não consegui falar com o PH agora. Verifique sua conexão e tente novamente.",
+              error: true,
+            },
+          ]);
         }
-
-        lastFailed.current = { text, history };
-
-        setMessages((current) => [
-          ...current,
-          {
-            id: nextId("error"),
-            role: "assistant",
-            content: aborted
-              ? "A resposta demorou mais do que o esperado. Verifique sua conexão e tente novamente."
-              : requestError?.message ??
-                "Não consegui falar com o assistente agora. Verifique sua conexão e tente novamente.",
-            error: true,
-          },
-        ]);
       } finally {
         window.clearTimeout(timeout);
+        if (controllerRef.current === controller) controllerRef.current = null;
         setSending(false);
       }
     },
@@ -320,7 +429,7 @@ export default function AssistantWidget() {
       if (!text || sending || cooldown > 0) return;
 
       const history: AssistantHistoryMessage[] = messages
-        .filter((message) => !message.error)
+        .filter((message) => !message.error && !message.stopped)
         .map((message) => ({ role: message.role, content: message.content }))
         .slice(-10);
 
@@ -328,11 +437,15 @@ export default function AssistantWidget() {
         ...current,
         { id: nextId("user"), role: "user", content: text },
       ]);
-      setInput("");
       void runRequest(text, history);
     },
     [cooldown, messages, nextId, runRequest, sending],
   );
+
+  const stop = useCallback(() => {
+    cancelledRef.current = true;
+    controllerRef.current?.abort();
+  }, []);
 
   const retryLast = useCallback(() => {
     const failed = lastFailed.current;
@@ -341,20 +454,6 @@ export default function AssistantWidget() {
     setMessages((current) => current.filter((message) => !message.error));
     void runRequest(failed.text, failed.history);
   }, [cooldown, runRequest, sending]);
-
-  useEffect(() => {
-    if (!open || minimized) return;
-    if (messages.length <= 1 && !sending) return;
-    const element = scrollRef.current;
-    if (element) element.scrollTop = element.scrollHeight;
-  }, [messages, sending, open, minimized]);
-
-  useEffect(() => {
-    if (!open || minimized || !focusInputOnOpen.current) return;
-    focusInputOnOpen.current = false;
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 120);
-    return () => window.clearTimeout(timer);
-  }, [open, minimized]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -371,362 +470,216 @@ export default function AssistantWidget() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closePanel, open]);
 
-  const lastAssistant = [...messages].reverse().find((message) => message.role === "assistant");
-  const lastAssistantId = lastAssistant?.id;
-  const canSend = input.trim().length > 0 && !sending && cooldown === 0;
+  const chatMessages: ChatMessage[] = messages.map((message) => ({
+    id: message.id,
+    role: message.role,
+    text: message.content,
+    error: message.error,
+    stopped: message.stopped,
+  }));
+
+  const renderMessageExtra = useCallback(
+    (message: ChatMessage) => {
+      const original = messages.find((item) => item.id === message.id);
+      if (!original) return null;
+
+      const summaryFields = original.summary?.fields ?? [];
+      const summaryReport = original.summary?.report ?? "";
+      const showQuoteSummary =
+        original.role === "assistant" &&
+        original.action?.type === "quote" &&
+        (summaryFields.length > 0 || summaryReport.length > 0);
+
+      if (
+        !original.needsHumanConfirmation &&
+        !showQuoteSummary &&
+        !original.action?.href &&
+        !original.error
+      ) {
+        return null;
+      }
+
+      return (
+        <>
+          {original.needsHumanConfirmation && !original.error && (
+            <p className="mt-2 w-full max-w-[92%] rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.06em] text-amber-700">
+              A equipe confirma os dados antes da contratação
+            </p>
+          )}
+
+          {showQuoteSummary && (
+            <section
+              aria-label="Resumo da solicitação para orçamento"
+              className="mt-2 w-full max-w-[92%] overflow-hidden rounded-xl border border-line bg-paper"
+            >
+              <header className="border-b border-line px-3 py-2">
+                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-neutral-500">
+                  Resumo para orçamento
+                </p>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-neutral-600">
+                  Confira as informações antes de enviar.
+                </p>
+              </header>
+
+              <dl className="divide-y divide-line">
+                {summaryFields.map((field) => (
+                  <div
+                    key={`${field.label}-${field.value}`}
+                    className="grid grid-cols-1 gap-0.5 px-3 py-2 sm:grid-cols-[104px_1fr] sm:gap-2.5"
+                  >
+                    <dt className="font-mono text-[10px] uppercase leading-snug tracking-[0.05em] text-neutral-500">
+                      {field.label}
+                    </dt>
+                    <dd className="whitespace-pre-line break-words text-[12px] leading-snug text-ink">
+                      {field.value}
+                    </dd>
+                  </div>
+                ))}
+
+                {summaryReport && (
+                  <div className="px-3 py-2">
+                    <dt className="font-mono text-[10px] uppercase leading-snug tracking-[0.05em] text-neutral-500">
+                      Relato
+                    </dt>
+                    <dd className="mt-1 whitespace-pre-line break-words text-[12px] leading-snug text-ink">
+                      {summaryReport}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+          )}
+
+          {original.action?.href && (
+            <a
+              href={original.action.href}
+              target={original.action.href.startsWith("http") ? "_blank" : undefined}
+              rel={original.action.href.startsWith("http") ? "noopener noreferrer" : undefined}
+              onClick={closePanel}
+              className="mt-2 inline-flex min-h-9 w-full max-w-[92%] items-center justify-between gap-3 rounded-lg bg-ink px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-soft"
+            >
+              <span>{original.action.label}</span>
+              <span aria-hidden="true" className="text-[13px] leading-none">
+                →
+              </span>
+            </a>
+          )}
+
+          {original.error && (
+            <button
+              type="button"
+              onClick={retryLast}
+              disabled={sending || cooldown > 0}
+              className="mt-2 rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50"
+            >
+              {cooldown > 0 ? `Aguarde ${cooldown}s` : "Tentar novamente"}
+            </button>
+          )}
+        </>
+      );
+    },
+    [closePanel, cooldown, messages, retryLast, sending],
+  );
 
   return (
     <>
       {!open && (
-        <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end md:bottom-7 md:right-7">
+        <div className="assistant-panel fixed bottom-5 right-5 z-50 flex flex-col items-end md:bottom-7 md:right-7">
           <div className="assistant-greeting-float pointer-events-none relative mb-3 rounded-full border border-line bg-paper px-3.5 py-2 text-[13px] font-medium leading-none text-ink shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
-            Olá
+            Olá, sou o PH
             <span
               aria-hidden="true"
               className="absolute right-5 top-full h-2.5 w-2.5 -translate-y-1 rotate-45 border-b border-r border-line bg-paper"
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => openPanel(true)}
-            aria-label="Abrir assistente virtual"
-            aria-expanded={false}
-            className="grid h-14 w-14 place-items-center rounded-full bg-neon text-black shadow-[0_10px_30px_rgba(57,255,20,0.28)] transition-transform hover:-translate-y-0.5 hover:bg-neon-deep"
-          >
-            <ChatIcon />
-          </button>
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-12 rounded-full"
+              onPointerEnter={() => setPhNear(true)}
+              onPointerLeave={() => setPhNear(false)}
+            />
+            <button
+              type="button"
+              onClick={() => openPanel(true)}
+              aria-label="Abrir conversa com o PH"
+              aria-expanded={false}
+              onPointerEnter={() => setPhNear(true)}
+              onPointerLeave={() => setPhNear(false)}
+              className={cn(
+                "group relative z-10 grid place-items-center rounded-full transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/70",
+                phNear && "ph-near",
+              )}
+            >
+              <PHCharacter size={72} />
+            </button>
+          </div>
         </div>
       )}
 
       {open && (
-        <div
-          role="dialog"
-          aria-label="Assistente virtual CODE_PH"
-          className={cn(
-            "assistant-panel-in fixed inset-x-3 bottom-3 z-50 flex flex-col overflow-hidden border border-line bg-paper text-ink shadow-[0_24px_70px_rgba(0,0,0,0.18)] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[380px] md:bottom-7 md:right-7",
-            minimized
-              ? "h-auto"
-              : "h-[min(600px,calc(100dvh-1.5rem))] sm:h-[min(600px,calc(100dvh-3.5rem))]",
-          )}
-        >
-          <header className="flex items-center gap-3 border-b border-line bg-paper px-3.5 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center border border-ink bg-ink text-white">
-              <ChatIcon size={18} />
-            </span>
-
-            <div className="min-w-0 flex-1">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
-                CODE_PH
-              </p>
-              <p className="truncate text-[14px] font-semibold text-ink">
-                Assistente virtual
-              </p>
-            </div>
-
-            <span className="hidden shrink-0 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500 sm:flex">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  sending ? "animate-pulse bg-amber-500" : "bg-ink",
-                )}
-              />
-              {sending ? "digitando" : "online"}
-            </span>
-
-            <div className="flex shrink-0 items-center">
-              <button
-                type="button"
-                onClick={restart}
-                title="Reiniciar conversa"
-                aria-label="Reiniciar conversa"
-                className="grid h-9 w-9 place-items-center border border-transparent text-neutral-500 transition-colors hover:border-line hover:text-ink"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="square"
-                  aria-hidden="true"
+        <div className="assistant-panel assistant-panel-in fixed inset-x-3 bottom-3 top-auto z-50 flex h-[min(70dvh,640px)] flex-col sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[min(88dvh,820px)] sm:w-[352px] md:bottom-7 md:right-7">
+          <ChatComposer
+            messages={chatMessages}
+            maxLength={MAX_MESSAGE_LENGTH}
+            placeholder={
+              cooldown > 0 ? `Aguarde ${cooldown}s…` : "Descreva o que você precisa…"
+            }
+            onSend={(message) => submit(message.text)}
+            pending={sending}
+            onStop={stop}
+            notice={
+              cooldown > 0 ? (
+                <p className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.05em] text-amber-700">
+                  Limite temporário: aguarde {cooldown}s para enviar outra mensagem.
+                </p>
+              ) : undefined
+            }
+            footerNote={
+              <>
+                <span>{ASSISTANT_PRIVACY_NOTE}</span>{" "}
+                <Link
+                  href="/privacidade"
+                  onClick={closePanel}
+                  className="underline underline-offset-2 transition-colors hover:text-ink"
                 >
-                  <path d="M4 10a8 8 0 1 1 2.2 7M4 4.5V10h5.5" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (minimized) focusInputOnOpen.current = true;
-                  setMinimized((value) => !value);
-                }}
-                title={minimized ? "Expandir" : "Minimizar"}
-                aria-label={minimized ? "Expandir assistente" : "Minimizar assistente"}
-                aria-expanded={!minimized}
-                className="grid h-9 w-9 place-items-center border border-transparent text-neutral-500 transition-colors hover:border-line hover:text-ink"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="square"
-                  aria-hidden="true"
+                  Privacidade
+                </Link>
+              </>
+            }
+            renderMessageExtra={renderMessageExtra}
+            headerActions={
+              <>
+                <button
+                  type="button"
+                  onClick={restart}
+                  title="Reiniciar conversa"
+                  aria-label="Reiniciar conversa"
+                  className="grid h-7 w-7 place-items-center rounded-lg text-neutral-500 transition-colors hover:bg-mist hover:text-ink"
                 >
-                  {minimized ? <path d="M5 15l7-7 7 7" /> : <path d="M5 9l7 7 7-7" />}
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                onClick={closePanel}
-                title="Fechar"
-                aria-label="Fechar assistente"
-                className="grid h-9 w-9 place-items-center border border-transparent text-neutral-500 transition-colors hover:border-line hover:text-ink"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="square"
-                  aria-hidden="true"
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={closePanel}
+                  title="Fechar"
+                  aria-label="Fechar o PH"
+                  className="grid h-7 w-7 place-items-center rounded-lg text-neutral-500 transition-colors hover:bg-mist hover:text-ink"
                 >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-          </header>
-
-          {!minimized && (
-            <>
-              <div
-                ref={scrollRef}
-                role="log"
-                aria-live="polite"
-                aria-label="Conversa com o assistente"
-                className="flex-1 space-y-4 overflow-y-auto overscroll-contain bg-mist px-3.5 py-4"
-              >
-                {messages.map((message) => {
-                  const isAssistant = message.role === "assistant";
-                  const isLatestAssistant = message.id === lastAssistantId;
-                  const summaryFields = message.summary?.fields ?? [];
-                  const summaryReport = message.summary?.report ?? "";
-                  const showQuoteSummary =
-                    isAssistant &&
-                    message.action?.type === "quote" &&
-                    (summaryFields.length > 0 || summaryReport.length > 0);
-
-                  return (
-                    <div
-                      key={message.id}
-                      className={cn("flex flex-col", isAssistant ? "items-start" : "items-end")}
-                    >
-                      <span className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-                        {isAssistant ? "CODE_PH" : "Você"}
-                      </span>
-
-                      <div
-                        className={cn(
-                          "max-w-[92%] border px-3.5 py-3",
-                          isAssistant
-                            ? message.error
-                              ? "border-red-200 bg-red-50 text-red-700"
-                              : "border-line bg-paper text-ink"
-                            : "border-ink bg-ink text-white",
-                        )}
-                      >
-                        <p className="whitespace-pre-line break-words text-[14px] leading-[1.65]">
-                          {message.content}
-                        </p>
-
-                        {isAssistant && message.needsHumanConfirmation && !message.error && (
-                          <p className="mt-2.5 border-t border-line pt-2.5 font-mono text-[11px] uppercase tracking-[0.06em] text-amber-700">
-                            A equipe confirma os dados antes da contratação
-                          </p>
-                        )}
-
-                        {isAssistant && message.error && (
-                          <button
-                            type="button"
-                            onClick={retryLast}
-                            disabled={sending || cooldown > 0}
-                            className="mt-3 border border-red-300 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50"
-                          >
-                            {cooldown > 0 ? `Aguarde ${cooldown}s` : "Tentar novamente"}
-                          </button>
-                        )}
-                      </div>
-
-                      {showQuoteSummary && (
-                        <section
-                          aria-label="Resumo da solicitação para orçamento"
-                          className="mt-3 w-full max-w-[92%] border border-line bg-paper"
-                        >
-                          <header className="border-b border-line px-3.5 py-2.5">
-                            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
-                              Resumo para orçamento
-                            </p>
-                            <p className="mt-1 text-[12px] leading-snug text-neutral-600">
-                              Confira as informações antes de enviar.
-                            </p>
-                          </header>
-
-                          <dl className="divide-y divide-line">
-                            {summaryFields.map((field) => (
-                              <div
-                                key={`${field.label}-${field.value}`}
-                                className="grid grid-cols-1 gap-0.5 px-3.5 py-2 sm:grid-cols-[112px_1fr] sm:gap-2.5"
-                              >
-                                <dt className="font-mono text-[11px] uppercase leading-snug tracking-[0.05em] text-neutral-500">
-                                  {field.label}
-                                </dt>
-                                <dd className="whitespace-pre-line break-words text-[13px] leading-snug text-ink">
-                                  {field.value}
-                                </dd>
-                              </div>
-                            ))}
-
-                            {summaryReport && (
-                              <div className="px-3.5 py-2">
-                                <dt className="font-mono text-[11px] uppercase leading-snug tracking-[0.05em] text-neutral-500">
-                                  Relato
-                                </dt>
-                                <dd className="mt-1 whitespace-pre-line break-words text-[13px] leading-snug text-ink">
-                                  {summaryReport}
-                                </dd>
-                              </div>
-                            )}
-                          </dl>
-                        </section>
-                      )}
-
-                      {isAssistant && message.action?.href && (
-                        <a
-                          href={message.action.href}
-                          target={
-                            message.action.href.startsWith("http") ? "_blank" : undefined
-                          }
-                          rel={
-                            message.action.href.startsWith("http")
-                              ? "noopener noreferrer"
-                              : undefined
-                          }
-                          onClick={closePanel}
-                          className="mt-3 inline-flex min-h-11 w-full max-w-[92%] items-center justify-between gap-3 border border-ink bg-ink px-3.5 py-2.5 font-mono text-[11.5px] uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-soft"
-                        >
-                          <span>{message.action.label}</span>
-                          <span aria-hidden="true" className="text-[14px] leading-none">
-                            →
-                          </span>
-                        </a>
-                      )}
-
-                      {isAssistant &&
-                        isLatestAssistant &&
-                        !sending &&
-                        cooldown === 0 &&
-                        message.quickReplies &&
-                        message.quickReplies.length > 0 && (
-                          <div className="mt-3 grid w-full max-w-[92%] gap-2">
-                            {message.quickReplies.map((reply) => (
-                              <button
-                                key={reply}
-                                type="button"
-                                onClick={() => submit(reply)}
-                                className="flex min-h-11 w-full items-center justify-between gap-3 border border-line bg-paper px-3.5 py-2.5 text-left text-[13px] leading-snug text-neutral-700 transition-colors hover:border-ink hover:text-ink"
-                              >
-                                <span>{reply}</span>
-                                <span
-                                  aria-hidden="true"
-                                  className="shrink-0 text-[14px] leading-none text-neutral-400"
-                                >
-                                  →
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                    </div>
-                  );
-                })}
-
-                {sending && (
-                  <div className="flex flex-col items-start">
-                    <span className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-                      CODE_PH
-                    </span>
-                    <div className="flex items-center gap-1.5 border border-line bg-paper px-3.5 py-3">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink" />
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink [animation-delay:150ms]" />
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ink [animation-delay:300ms]" />
-                      <span className="sr-only">O assistente está digitando</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="border-t border-line bg-paper p-3.5">
-                {cooldown > 0 && (
-                  <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.05em] leading-relaxed text-amber-700">
-                    Limite temporário: aguarde {cooldown}s para enviar outra mensagem.
-                  </p>
-                )}
-
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    submit(input);
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <label htmlFor="assistant-input" className="sr-only">
-                    Mensagem para o assistente
-                  </label>
-                  <input
-                    ref={inputRef}
-                    id="assistant-input"
-                    type="text"
-                    value={input}
-                    onChange={(event) => setInput(event.target.value.slice(0, MAX_MESSAGE_LENGTH))}
-                    placeholder={
-                      cooldown > 0 ? `Aguarde ${cooldown}s…` : "Descreva o que você precisa…"
-                    }
-                    maxLength={MAX_MESSAGE_LENGTH}
-                    autoComplete="off"
-                    disabled={sending || cooldown > 0}
-                    className="h-11 min-w-0 flex-1 border border-line bg-paper px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-neutral-400 focus:border-ink disabled:opacity-60"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!canSend}
-                    aria-label="Enviar mensagem"
-                    className="grid h-11 w-11 shrink-0 place-items-center bg-ink text-white transition-colors hover:bg-ink-soft disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
-                  >
-                    <SendIcon />
-                  </button>
-                </form>
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.03em] leading-relaxed text-neutral-500">
-                  <span className="min-w-0 flex-1">{ASSISTANT_PRIVACY_NOTE}</span>
-                  <Link
-                    href="/privacidade"
-                    onClick={closePanel}
-                    className="shrink-0 text-neutral-600 underline underline-offset-2 transition-colors hover:text-ink"
-                  >
-                    Privacidade
-                  </Link>
-                </div>
-              </div>
-            </>
-          )}
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </>
+            }
+            showAttachments={false}
+            showMentions={false}
+            showModelPicker={false}
+            threadClassName="min-h-0 flex-1"
+            autoFocus={focusInputOnOpen}
+            assistantName="PH"
+            assistantIcon={<PHCharacter size={18} />}
+            className={cn("h-full min-h-0 max-h-none")}
+          />
         </div>
       )}
     </>

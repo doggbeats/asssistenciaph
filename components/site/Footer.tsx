@@ -1,9 +1,16 @@
 import Link from "next/link";
 import Logo from "@/components/site/Logo";
+import CookiePreferencesButton from "@/components/privacy/CookiePreferencesButton";
 import { brand, navLinks, social } from "@/data/site";
 import { whatsappDisplay, whatsappUrl } from "@/lib/whatsapp";
 
 const contactMessage = "Olá, CODE_PH! Gostaria de falar sobre os serviços.";
+
+type NavLink = (typeof navLinks)[number];
+
+function isExternal(link: NavLink) {
+  return "external" in link && link.external === true;
+}
 
 async function getCopyrightYear() {
   "use cache";
@@ -36,6 +43,8 @@ export default async function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    target={isExternal(link) ? "_blank" : undefined}
+                    rel={isExternal(link) ? "noopener noreferrer" : undefined}
                     className="text-sm text-neutral-300 transition-colors hover:text-neon"
                   >
                     {link.label}
@@ -95,6 +104,7 @@ export default async function Footer() {
             >
               Privacidade e LGPD
             </Link>
+            <CookiePreferencesButton />
             <p>{brand.tagline}</p>
           </div>
         </div>
