@@ -13,7 +13,7 @@ describe("funcionalidades existentes do site", () => {
   test("categorias e serviços continuam disponíveis", () => {
     assert.deepEqual(
       serviceCategories.map((category) => category.id),
-      ["computadores", "celulares", "solucoes-digitais"],
+      ["computadores", "celulares"],
     );
 
     const desktop = getCategory("computadores");

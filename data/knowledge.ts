@@ -176,6 +176,32 @@ Com exceção do diagnóstico, os valores desses serviços são definidos após 
     visibility: "public",
   },
   {
+    id: "assistencia-celular-seguranca",
+    title: "Segurança no atendimento de celulares",
+    category: "assistencia",
+    summary:
+      "Orientações para situações de bateria estufada, aquecimento extremo e contato com líquido.",
+    content: `Em caso de bateria estufada, aquecimento extremo, fumaça ou faíscas, o uso deve ser interrompido. Desconectar da energia só deve ser feito se puder ser feito com segurança. Não pressione, perfure ou abra o celular e não manipule a bateria.
+
+Em contato com líquido, o aparelho não deve ser carregado e precisa de avaliação técnica. Não se deve abrir o celular ou tentar retirar componentes. Nenhuma recuperação de dados é prometida antes da análise.
+
+O atendimento não solicita senhas, códigos de desbloqueio, autenticação ou dados bancários. Procedimentos que possam apagar dados exigem orientação técnica e autorização do proprietário.`,
+    tags: [
+      "bateria estufada",
+      "fumaça",
+      "faiscas",
+      "aquecimento",
+      "liquido",
+      "agua",
+      "celular",
+      "seguranca",
+    ],
+    href: "/#servicos",
+    updatedAt: UPDATED_AT,
+    status: "published",
+    visibility: "public",
+  },
+  {
     id: "assistencia-celular",
     title: "Assistência técnica para celulares Android e iPhone",
     category: "assistencia",
@@ -445,6 +471,48 @@ O escopo, as integrações e o valor são confirmados após avaliação da neces
     visibility: "public",
   },
   {
+    id: "sistemas-ia-automacao",
+    title: "Assistentes virtuais, inteligência artificial e automação",
+    category: "sistemas",
+    summary:
+      "Soluções com IA e automação são projetos personalizados, com escopo, viabilidade e valor definidos após avaliação da necessidade.",
+    content: `A CODE_PH desenvolve soluções personalizadas com inteligência artificial e automação para pessoas e empresas.
+
+Possibilidades avaliadas:
+- assistentes virtuais para atendimento e triagem de mensagens;
+- integração de IA em aplicações e fluxos já existentes;
+- automação de processos internos e tarefas repetitivas;
+- automação de atendimento em canais digitais;
+- ferramentas sob medida que combinam IA e sistemas de gestão.
+
+Cada projeto depende do processo atual, dos canais utilizados, das integrações necessárias e do resultado esperado. Não há pacote público, prazo ou preço fechado: escopo, viabilidade e valor são confirmados pela CODE_PH após avaliação.
+
+A CODE_PH não promete resultados de vendas, economia ou redução de custos sem avaliação. Integrações com WhatsApp, banco de dados, nota fiscal ou sistemas externos precisam ser confirmadas no projeto. Os dados e acessos necessários também são avaliados com o cliente antes da implantação.`,
+    tags: [
+      "ia",
+      "inteligencia artificial",
+      "automacao",
+      "automatizar",
+      "assistente virtual",
+      "chatbot",
+      "bot",
+      "agente",
+      "atendimento automatico",
+      "triagem",
+      "integracao",
+      "fluxo",
+      "processo",
+      "tarefas",
+      "whatsapp",
+      "sistema",
+      "personalizado",
+    ],
+    href: "/#servicos",
+    updatedAt: "2026-12-11",
+    status: "published",
+    visibility: "public",
+  },
+  {
     id: "sistemas-personalizados",
     title: "Soluções digitais personalizadas",
     category: "sistemas",
@@ -626,17 +694,19 @@ O atendimento acontece pelo WhatsApp. O Instagram é @code_ph_sd. O site reúne 
   },
   {
     id: "privacidade-assistente",
-    title: "Privacidade do assistente virtual",
+    title: "Privacidade do atendimento pelo chat",
     category: "empresa",
     summary:
-      "A conversa do assistente não é armazenada pela CODE_PH; o histórico fica apenas na sessão do navegador.",
-    content: `O assistente virtual não salva o histórico completo da conversa em banco de dados. As mensagens permanecem na sessão aberta no navegador e são descartadas quando a conversa é encerrada ou a página é recarregada.
+      "A conversa pelo chat não é armazenada pela CODE_PH; o histórico fica apenas na sessão do navegador. Dados de outros clientes e informações internas não são compartilhados.",
+    content: `O atendimento pelo chat não salva o histórico completo da conversa em banco de dados. As mensagens permanecem na sessão aberta no navegador e são descartadas quando a conversa é encerrada ou a página é recarregada.
 
 Para limitar abuso, a API registra temporariamente um identificador derivado do endereço IP, sem armazenar o conteúdo das mensagens. Esses contadores são descartados após a janela de limite.
 
 Se um provedor de IA estiver configurado pela CODE_PH, a mensagem e os trechos públicos da base de conhecimento podem ser enviados a esse provedor apenas para gerar a resposta. O provedor não recebe documentos internos.
 
-Não envie senhas, dados bancários, documentos ou informações sensíveis pelo chat. Para exercer direitos previstos na LGPD, fale com a CODE_PH pelos canais oficiais.`,
+O PH responde dúvidas de privacidade com transparência, mas não compartilha dados de outros clientes, listas de clientes, informações internas, credenciais ou dados de colaboradores. Pedidos desse tipo são recusados com educação, e o atendimento continua nos assuntos da CODE_PH.
+
+Não envie senhas, dados bancários, documentos ou informações sensíveis pelo chat. Se enviar algum dado sensível, ele não será repetido na conversa. Para exercer direitos previstos na LGPD, fale com a CODE_PH pelos canais oficiais.`,
     tags: [
       "privacidade",
       "lgpd",
@@ -648,6 +718,9 @@ Não envie senhas, dados bancários, documentos ou informações sensíveis pelo
       "ia",
       "provedor",
       "ip",
+      "ph",
+      "privado",
+      "clientes",
     ],
     href: "/privacidade",
     updatedAt: UPDATED_AT,

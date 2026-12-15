@@ -16,7 +16,7 @@ import {
   type QuestionFlags,
 } from "@/lib/assistant/intent";
 import { searchKnowledge, type RetrievalResult } from "@/lib/assistant/retrieval";
-import { detectPromptInjection, SAFE_REFUSAL } from "@/lib/assistant/safety";
+import { detectPromptInjection, PRIVACY_REFUSAL, SAFE_REFUSAL } from "@/lib/assistant/safety";
 import { countWords, excerpt, normalizeText } from "@/lib/assistant/text";
 import type {
   AssistantAction,
@@ -116,9 +116,7 @@ function equipmentLabel(profile: AssistantProfile): string {
   if (profile.equipment === "notebook") return "notebook";
   if (profile.equipment === "celular") return "celular";
   if (profile.equipment === "desktop") return "computador desktop";
-  if (profile.focus === "notebook") return "notebook";
-  if (profile.focus === "celular") return "celular";
-  return "computador";
+  return "equipamento";
 }
 
 function diagnosisPrice(): string | null {
@@ -152,6 +150,8 @@ function buildRetrievalQuery(
     if (profile.goal) parts.push(profile.goal);
   }
 
+  if (profile.automation) parts.push("automação inteligência artificial assistente virtual");
+
   return parts.join(" ");
 }
 
@@ -167,6 +167,16 @@ function pickDocuments(
   for (const hit of retrieval.hits) {
     if (hit.document.category === "comercial" && !commercial) continue;
     documents.push(hit.document);
+  }
+
+  if (profile.automation) {
+    const automationDocument = getKnowledgeDocument("sistemas-ia-automacao");
+    if (
+      automationDocument &&
+      !documents.some((document) => document.id === automationDocument.id)
+    ) {
+      documents.unshift(automationDocument);
+    }
   }
 
   const primary = primaryDocument(guidance.focus ?? profile.focus);
@@ -192,7 +202,7 @@ function composeServicesOverview(): string {
 
 • Assistência técnica: computadores desktop, notebooks e celulares, com diagnóstico, formatação, backup, manutenção e upgrades.
 • Sites e presença digital: site para empresas e catálogo digital com contato ou pedido pelo WhatsApp.
-• Sistemas: PDV com vendas e estoque, sistema de agendamento e soluções personalizadas.
+• Sistemas e automação: PDV com vendas e estoque, sistema de agendamento, soluções personalizadas e automações com inteligência artificial.
 
 Os valores, com exceção do diagnóstico a partir de R$ ${diagnosisPriceValue()}, são definidos após avaliação. Para eu indicar o caminho certo, o que você precisa resolver hoje?`;
 }
@@ -220,6 +230,21 @@ function composeFocusDescription(focus: AssistantFocus): string | null {
 }
 
 function composeTechnical(profile: AssistantProfile): string {
+  if (!profile.equipment) {
+    const model =
+      profile.model && !profile.model.startsWith("Não informado") ? profile.model : undefined;
+    return model
+      ? `O ${model} é um celular. Para eu indicar o atendimento correto, qual equipamento devo considerar: este celular, notebook ou computador desktop?`
+      : "Para eu indicar o atendimento correto, qual equipamento devo considerar: celular, notebook ou computador desktop?";
+  }
+
+  const normalized = normalizeText(profile.needSummary);
+  if (
+    /\b(estufad[a-z]*|inchad[a-z]*|fumaca|faisc[a-z]*|queimad[a-z]*|derramou liquido|caiu na agua|molhado)\b/.test(normalized)
+  ) {
+    return "Interrompa o uso do equipamento. Se puder fazer isso com segurança, desconecte da energia e não tente abrir, carregar ou pressionar o aparelho ou o componente. Não abra o celular nem manipule baterias. Não solicito informações sensíveis. O caso precisa de avaliação técnica antes de qualquer tentativa de reparo ou recuperação.";
+  }
+
   const hasPhoneModel =
     profile.equipment === "celular" &&
     profile.model &&
@@ -243,7 +268,7 @@ function composeTechnical(profile: AssistantProfile): string {
       ? " A formatação e um eventual backup também são avaliados antes do serviço."
       : "";
 
-  return `Pelo que você descreveu${symptom}, o próximo passo mais adequado é uma avaliação técnica do ${equipment}. O diagnóstico identifica a causa antes de indicar formatação, manutenção ou troca de peça. ${priceSentence}${formatting} O valor final e a necessidade de outros serviços são confirmados após a avaliação.`;
+  return `Pelo que você descreveu${symptom}, o próximo passo mais adequado é uma avaliação técnica do ${equipment}. O diagnóstico investiga a causa como hipótese antes de indicar formatação, manutenção ou troca de peça. Não confirmo defeito sem avaliação técnica; a análise verifica também quando o problema começou e se há risco de perda de dados. ${priceSentence}${formatting} O valor final e a necessidade de outros serviços são confirmados após a avaliação.`;
 }
 
 function composeRecommendation(
@@ -296,6 +321,9 @@ function composeRecommendation(
     }
 
     case "personalizado":
+      if (profile.automation) {
+        return "Entendi. Para automatizar esse atendimento, a CODE_PH pode avaliar uma solução personalizada com inteligência artificial, como um assistente virtual ou a automação de etapas do processo. O escopo, as integrações e o valor são definidos após avaliação da necessidade.";
+      }
       return `Pelo que você descreveu, a necessidade parece exigir uma solução personalizada para ${business}. A CODE_PH avalia o processo atual, os usuários e o resultado esperado antes de confirmar escopo, prazo e valor. Não há pacote público com preço ou prazo fechado para esse tipo de projeto.`;
 
     default:
@@ -425,6 +453,13 @@ function composeAnswer(
     return composeCommercial(profile, flags);
   }
 
+  if (flags.isPrivacy) {
+    const privacy =
+      documents.find((document) => document.id === "privacidade-assistente") ??
+      getKnowledgeDocument("privacidade-assistente");
+    if (privacy) return `Claro. ${composeFromDocument(privacy)}`;
+  }
+
   const document = pickAnswerDocument(documents, message, profile.focus);
   if (!document) return "";
 
@@ -472,6 +507,13 @@ function composeReply(
     };
   }
 
+  if (
+    guidance.reason === "out-of-scope-product" ||
+    guidance.reason === "out-of-scope-general"
+  ) {
+    return { reply: guidance.question ?? "", noInfo: false };
+  }
+
   if (isCommercialQuestion(flags)) {
     return { reply: composeCommercial(profile, flags), noInfo: false };
   }
@@ -507,8 +549,26 @@ function buildQuoteSummary(profile: AssistantProfile): AssistantSummary {
   if (profile.equipment === "celular" && profile.model) {
     fields.push({ label: "Modelo do aparelho", value: profile.model });
   }
+  if (profile.operatingSystem) {
+    fields.push({ label: "Sistema operacional", value: profile.operatingSystem });
+  }
+  if (profile.equipmentAge) {
+    fields.push({ label: "Idade do equipamento", value: profile.equipmentAge });
+  }
+  if (profile.technicalHistory) {
+    fields.push({ label: "Histórico", value: profile.technicalHistory });
+  }
+  if (profile.urgency) {
+    fields.push({ label: "Urgência", value: profile.urgency });
+  }
   if (profile.symptom) {
     fields.push({ label: "Problema", value: profile.symptom });
+  }
+  if (profile.problemSince) {
+    fields.push({ label: "Início do problema", value: profile.problemSince });
+  }
+  if (profile.dataAtRisk) {
+    fields.push({ label: "Dados", value: profile.dataAtRisk });
   }
   if (profile.businessType && profile.businessType !== "outro") {
     fields.push({ label: "Negócio", value: profile.businessType });
@@ -603,7 +663,7 @@ function buildGuidanceInstruction(
 ): string {
   if (guidance.kind === "recommend") {
     const focus = guidance.focus ?? profile.focus;
-    return `Recomende ${focusLabel(focus)} de forma objetiva, explicando por que ela atende ao que foi relatado. Informe que escopo, prazo e valor dependem de avaliação. Não faça pergunta e não pressione o visitante.`;
+    return `Recomende ${focusLabel(focus)} de forma objetiva, explicando por que ela atende ao que foi relatado. Informe que escopo, prazo e valor dependem de avaliação. Não confirme defeito sem avaliação técnica. Não faça pergunta e não pressione o visitante.`;
   }
 
   if (isCommercialQuestion(flags)) {
@@ -701,11 +761,18 @@ export async function respond(
   ].slice(-8);
   const combinedUserText = userMessages.join("\n");
 
-  if (detectPromptInjection(combinedUserText).blocked) {
+  const injection = detectPromptInjection(combinedUserText);
+
+  if (injection.blocked) {
     const profile = extractProfile(userMessages);
+    const privacyRefusal =
+      injection.reason === "unauthorized-data" ||
+      injection.reason === "third-party-data" ||
+      injection.reason === "internal-information" ||
+      injection.reason === "secret-extraction";
 
     return {
-      reply: SAFE_REFUSAL,
+      reply: privacyRefusal ? PRIVACY_REFUSAL : SAFE_REFUSAL,
       sources: [],
       intent: {
         domain: profile.domain,
@@ -773,6 +840,17 @@ export async function respond(
     documents = publicKnowledgeDocuments.slice(0, 2);
   }
 
+  // Dúvidas sobre privacidade partem do documento público de privacidade.
+  if (flags.isPrivacy) {
+    const privacy = getKnowledgeDocument("privacidade-assistente");
+    if (privacy) {
+      documents = [
+        privacy,
+        ...documents.filter((document) => document.id !== privacy.id),
+      ].slice(0, 4);
+    }
+  }
+
   const composed = composeReply(profile, guidance, flags, documents, message);
 
   let reply = composed.reply;
@@ -782,7 +860,9 @@ export async function respond(
     options.useLlm !== false &&
     documents.length > 0 &&
     (guidance.kind === "answer" || guidance.kind === "recommend") &&
-    !composed.noInfo;
+    !composed.noInfo &&
+    guidance.reason !== "out-of-scope-product" &&
+    guidance.reason !== "out-of-scope-general";
 
   if (shouldUseLlm) {
     const generated = await generateLlmReply({

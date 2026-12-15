@@ -3,15 +3,18 @@ import DotGridBackground from "@/components/home/DotGridBackground";
 
 export default function QuoteCall() {
   return (
-    <section className="relative overflow-hidden bg-ink">
+    <section id="orcamento" className="relative scroll-mt-20 overflow-hidden bg-ink">
       <div aria-hidden="true" className="tech-grid pointer-events-none absolute inset-0" />
-      <DotGridBackground className="pointer-events-none absolute inset-0 opacity-90" />
+      <DotGridBackground
+        interactive={false}
+        className="pointer-events-none absolute inset-0 opacity-90"
+      />
 
       <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-5 py-16 md:flex-row md:items-end md:justify-between md:py-20">
         <div>
           <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500">
             <span aria-hidden="true" className="inline-block h-[7px] w-[7px] bg-neon" />
-            Orçamento
+            07 — ORÇAMENTO INTELIGENTE
           </p>
           <h2 className="mt-5 max-w-2xl text-[30px] font-semibold leading-[1.12] tracking-tight text-white md:text-[42px]">
             Precisa de uma solução?

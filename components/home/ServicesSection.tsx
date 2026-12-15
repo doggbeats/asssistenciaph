@@ -135,10 +135,10 @@ export default function ServicesSection() {
       <div className="mx-auto max-w-6xl px-5">
         <Reveal from="down">
           <SectionHeading
-            index="01"
-            label="SERVIÇOS"
-            title="Serviços e soluções CODE_PH"
-            description="Selecione uma categoria para conhecer os serviços disponíveis. A maioria dos serviços é avaliada individualmente — o valor final é confirmado após a avaliação técnica. Apenas o diagnóstico exibe valor de referência."
+            index="03"
+            label="ASSISTÊNCIA TÉCNICA"
+            title="Assistência técnica e serviços"
+            description="Diagnóstico, manutenção e suporte para computadores, notebooks e celulares. Selecione uma categoria para conhecer os serviços disponíveis — os valores são confirmados após avaliação técnica, com exceção do diagnóstico, que exibe valor de referência."
           />
         </Reveal>
 

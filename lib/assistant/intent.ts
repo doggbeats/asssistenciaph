@@ -17,6 +17,7 @@ export interface QuestionFlags {
   isPayment: boolean;
   isContact: boolean;
   isInfo: boolean;
+  isPrivacy: boolean;
 }
 
 export interface Guidance {
@@ -35,7 +36,7 @@ const DOMAIN_PATTERNS: Array<{
   { domain: "assistencia", weight: 3, pattern: /\bcomputador(es)?\b/ },
   { domain: "assistencia", weight: 3, pattern: /\bnotebooks?\b/ },
   { domain: "assistencia", weight: 2, pattern: /\blaptops?\b/ },
-  { domain: "assistencia", weight: 2, pattern: /\bnotes?\b/ },
+  { domain: "assistencia", weight: 2, pattern: /\bnotes?\b(?!\s*\d)/ },
   { domain: "assistencia", weight: 3, pattern: /\bcelular(es)?\b/ },
   { domain: "assistencia", weight: 3, pattern: /\bsmartphones?\b/ },
   { domain: "assistencia", weight: 3, pattern: /\biphone\b/ },
@@ -59,7 +60,7 @@ const DOMAIN_PATTERNS: Array<{
   { domain: "sistemas", weight: 3, pattern: /\bsistema(s)?\b/ },
   { domain: "sistemas", weight: 4, pattern: /\bpdv\b|\bponto de venda\b/ },
   { domain: "sistemas", weight: 3, pattern: /\bestoque\b|\bgestao\b/ },
-  { domain: "sistemas", weight: 3, pattern: /\bagendamento\b|\bagenda\b|\bagendar\b/ },
+  { domain: "sistemas", weight: 3, pattern: /\bagendamentos?\b|\bagendas?\b|\bagendar\b/ },
   { domain: "sistemas", weight: 2, pattern: /\bvendas?\b|\bvender\b/ },
   { domain: "sistemas", weight: 2, pattern: /\bcaixa\b|\bbalcao\b|\bpedidos?\b|\bentregas?\b/ },
   { domain: "sistemas", weight: 3, pattern: /\bdistribuidora\b|\bdistribuicao\b/ },
@@ -67,6 +68,7 @@ const DOMAIN_PATTERNS: Array<{
   { domain: "sistemas", weight: 2, pattern: /\bbarbearia\b|\bsalao\b|\bmanicure\b/ },
   { domain: "sistemas", weight: 2, pattern: /\bcontrole\b|\borganizar\b|\bprocessos?\b/ },
   { domain: "sistemas", weight: 2, pattern: /\bcomercio\b|\bnota fiscal\b|\bfinanceiro\b/ },
+  { domain: "sistemas", weight: 3, pattern: /\bautomacao\b|\bautomatizar\b|\binteligencia artificial\b|\bchatbot\b|\bassistente virtual\b/ },
   { domain: "sistemas", weight: 1, pattern: /\bloja\b|\bclientes?\b/ },
 ];
 
@@ -97,7 +99,7 @@ const NEEDS: Array<{ label: string; pattern: RegExp }> = [
   { label: "vendas", pattern: /\bvendas?\b|\bvender\b|\bfaturamento\b/ },
   { label: "estoque", pattern: /\bestoque\b|\bmercadoria\b/ },
   { label: "caixa", pattern: /\bcaixa\b|\bbalcao\b/ },
-  { label: "agendamento", pattern: /\bagendamento\b|\bagenda\b|\bagendar\b|\bhorarios?\b/ },
+  { label: "agendamento", pattern: /\bagendamentos?\b|\bagendas?\b|\bagendar\b|\bhorarios?\b/ },
   { label: "pedidos", pattern: /\bpedidos?\b/ },
   { label: "entregas", pattern: /\bentregas?\b|\bdelivery\b/ },
   { label: "clientes", pattern: /\bclientes?\b/ },
@@ -110,8 +112,13 @@ const SYMPTOMS: Array<{ label: string; pattern: RegExp }> = [
   { label: "lentidão", pattern: /\blento\b|\blenta\b|\blentidao\b|\btravando\b|\btrava\b/ },
   { label: "não liga", pattern: /\bnao liga\b|\bnao inicia\b|\bsem sinal\b|\bnao da sinal\b/ },
   { label: "desliga sozinho", pattern: /\bdesliga\b|\breinicia\b|\breiniciando\b/ },
-  { label: "tela", pattern: /\btela\b|\bdisplay\b|\btrincad|\bquebrad/ },
-  { label: "bateria", pattern: /\bbateria\b|\bdescarrega\b|\bnao carrega\b|\bcarregador\b/ },
+  { label: "tela", pattern: /\btela\b|\bdisplay\b|\btrincad|\bquebrad|\btouch\b|\btoque\b|\bbrilho\b|\bmanchas?\b/ },
+  { label: "bateria", pattern: /\bbateria\b|\bdescarrega\b|\bnao carrega\b|\bcarregador\b|\bestufad|\binchad/ },
+  { label: "líquido", pattern: /\bliquido\b|\bagua\b|\bmolhad|\bderramou\b|\bcaiu na agua\b/ },
+  { label: "áudio", pattern: /\bmicrofone\b|\balto falante\b|\baudio\b|\bsem som\b/ },
+  { label: "câmeras e sensores", pattern: /\bcamera\b|\bcameras?\b|\bsensor(es)?\b|\bbiometria\b|\bdigital\b/ },
+  { label: "botões e conectores", pattern: /\bbotao\b|\bbotões\b|\bconector(es)?\b|\bmau contato\b/ },
+  { label: "Wi-Fi e Bluetooth", pattern: /\bwifi\b|\bwi fi\b|\bbluetooth\b|\brede\b|\bsinal\b/ },
   { label: "vírus", pattern: /\bvirus\b|\bmalware\b|\bpropaganda\b|\bpop up\b/ },
   { label: "superaquecimento", pattern: /\bsuperaquec|\besquentando\b|\baquecendo\b/ },
   { label: "barulho", pattern: /\bbarulho\b|\bruido\b|\bventoinha\b/ },
@@ -163,6 +170,14 @@ const DETAIL_PATTERNS: RegExp[] = [
   /\bpresencial\b/,
   /\bentrega\b/,
   /\bdelivery\b/,
+  /\bqueda\b/,
+  /\bliquido\b/,
+  /\bagua\b/,
+  /\bestufad|\binchad/,
+  /\bcamera\b/,
+  /\bmicrofone\b/,
+  /\bbluetooth\b/,
+  /\burgente\b|\bhoje\b|\bo mais rapido\b/,
 ];
 
 function matches(text: string, pattern: RegExp): boolean {
@@ -208,7 +223,7 @@ function detectDomain(combined: string, latest: string): {
 
   if (bestScore === secondScore) {
     // Em caso de empate, o foco explícito da conversa decide.
-    if (matches(combined, /\bagendamento\b|\bagenda\b|\bpdv\b|\bestoque\b|\bsistema\b/)) {
+    if (matches(combined, /\bagendamentos?\b|\bagendas?\b|\bpdv\b|\bestoque\b|\bsistemas?\b/)) {
       return { domain: "sistemas", scores };
     }
     if (matches(combined, /\bsite\b|\bcatalogo\b|\bdivulgar\b|\bportfolio\b/)) {
@@ -221,8 +236,9 @@ function detectDomain(combined: string, latest: string): {
 
 function detectEquipment(text: string): AssistantEquipment {
   const patterns: Array<{ equipment: Exclude<AssistantEquipment, null>; pattern: RegExp }> = [
-    { equipment: "notebook", pattern: /\bnotebooks?\b|\blaptops?\b|\bnotes?\b/ },
-    { equipment: "celular", pattern: /\bcelular(es)?\b|\bsmartphones?\b|\biphone\b|\bandroid\b|\baparelho\b/ },
+    // "Note 12" em modelos como Redmi Note 12 não é notebook.
+    { equipment: "notebook", pattern: /\bnotebooks?\b|\blaptops?\b|\bnotes?\b(?!\s*\d)/ },
+    { equipment: "celular", pattern: /\bcelular(es)?\b|\bsmartphones?\b|\biphone\b|\bandroid\b|\baparelho\b|\bsamsung\b|\bgalaxy\b|\bmoto(rola)?\b|\bredmi\b|\bpoco\b|\bpixel\b/ },
     { equipment: "desktop", pattern: /\bcomputador(es)?\b|\bdesktop\b|\bpc\b|\bgamer\b|\ball in one\b/ },
   ];
 
@@ -232,6 +248,41 @@ function detectEquipment(text: string): AssistantEquipment {
     if (index > (best?.index ?? -1)) best = { equipment: item.equipment, index };
   }
   return best?.equipment ?? null;
+}
+
+const MOBILE_MENTION_PATTERN =
+  /\bcelular(es)?\b|\bsmartphones?\b|\biphone\b|\bandroid\b|\baparelho\b|\bsamsung\b|\bgalaxy\b|\bmoto(rola)?\b|\bredmi\b|\bpoco\b|\bpixel\b/;
+const COMPUTER_MENTION_PATTERN =
+  /\bcomputador(es)?\b|\bdesktop\b|\bpc\b|\bgamer\b|\ball in one\b|\bnotebooks?\b|\blaptops?\b|\bnotes?\b(?!\s*\d)/;
+
+interface EquipmentResolution {
+  equipment: AssistantEquipment;
+  ambiguous: boolean;
+  model?: string;
+}
+
+/**
+ * Considera apenas a mensagem mais recente que cita um equipamento. Assim, uma
+ * mensagem ambígua não é resolvida por uma menção antiga a notebook/desktop.
+ */
+function resolveEquipment(messages: string[]): EquipmentResolution {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const raw = messages[index];
+    const text = normalizeText(raw);
+    const model = detectPhoneModel(raw);
+    const mentionsMobile = MOBILE_MENTION_PATTERN.test(text) || Boolean(model);
+    const mentionsComputer = COMPUTER_MENTION_PATTERN.test(text);
+
+    if (!mentionsMobile && !mentionsComputer) continue;
+
+    if (mentionsMobile && mentionsComputer) {
+      return { equipment: null, ambiguous: true, model };
+    }
+
+    return { equipment: detectEquipment(text), ambiguous: false, model };
+  }
+
+  return { equipment: null, ambiguous: false };
 }
 
 const PHONE_MODEL_PATTERNS: RegExp[] = [
@@ -366,6 +417,7 @@ function detectPhoneModel(combinedRaw: string): string | undefined {
 
 function detectPhoneBrand(combined: string): string | undefined {
   const brands: Array<{ label: string; pattern: RegExp }> = [
+    { label: "Android", pattern: /\bandroid\b/ },
     { label: "iPhone", pattern: /\biphone\b/ },
     { label: "Samsung", pattern: /\bsamsung\b|\bgalaxy\b/ },
     { label: "Motorola", pattern: /\bmotorola\b|\bmoto\b|\bedge\b|\brazr\b/ },
@@ -411,6 +463,30 @@ function detectBusinessType(text: string, latest: string): string | undefined {
   }
 
   if (/^outro( tipo de negocio| ramo| segmento)?$/.test(latest)) return "outro";
+  if (/^(nao sei|não sei|nao tenho certeza|não tenho certeza|ainda nao sei|ainda não sei)$/.test(latest)) {
+    return "outro";
+  }
+
+  // Fallback: aceita resposta livre quando o usuário descreve o próprio negócio
+  // (ex.: "consultoria", "fotografia", "empresa de marketing"). Evita capturar
+  // pedidos de serviço, perguntas ou mensagens que não são tipo de negócio.
+  const raw = latest.trim();
+  if (raw.length >= 2 && raw.length <= 60 && !/[?]/.test(raw)) {
+    const blocked =
+      /\b(quero|preciso|gostaria|fazer|criar|desenvolver|montar|site|sistema|catalogo|loja virtual|computador|notebook|celular|iphone|android|formatar|consertar|arrumar|preco|valor|quanto|prazo|garantia|pagamento|whatsapp|ola|oi|bom dia|boa tarde|boa noite|obrigad|tchau|nao sei|n[ãa]o sei|outro problema)\b/i.test(
+        normalizeText(raw),
+      );
+    if (!blocked) {
+      const cleaned = raw
+        .replace(
+          /^(é\s+|e\s+|sou\s+|tenho\s+|uma?\s+|meu neg[oó]cio [eé]\s+|minha empresa [eé]\s+|trabalho com\s+|atuo com\s+|ramo de\s+[eé]\s+|ramo de\s+|[aá]rea de\s+|segmento de\s+)/i,
+          "",
+        )
+        .trim();
+      if (cleaned.length >= 2) return cleaned;
+    }
+  }
+
   return undefined;
 }
 
@@ -460,7 +536,7 @@ function detectGoal(
   focus: AssistantFocus,
   text: string,
 ): AssistantGoal {
-  if (focus === "agendamento" || matches(text, /\bagendamento\b|\bagendar\b|\bagenda\b/)) {
+  if (focus === "agendamento" || matches(text, /\bagendamentos?\b|\bagendar\b|\bagendas?\b/)) {
     return "agendar";
   }
   if (domain === "assistencia") return "consertar";
@@ -477,8 +553,27 @@ function detectGoal(
   return "descobrir";
 }
 
-function detectFocus(combined: string, latest: string, domain: AssistantDomain): AssistantFocus {
-  if (matches(combined, /\bagendamento\b|\bagendar\b|\bagenda\b|\bmarcar horario\b/)) {
+function detectFocus(
+  combined: string,
+  latest: string,
+  domain: AssistantDomain,
+  equipment: AssistantEquipment,
+): AssistantFocus {
+  // Um pedido de automação ou IA continua sendo uma solução personalizada mesmo
+  // quando a resposta seguinte cita "atendimento" ou "agenda". Exceções: quando o
+  // pedido explicita um site, catálogo ou PDV, a solução específica tem prioridade.
+  const wantsAutomation = matches(
+    combined,
+    /\bautomacao\b|\bautomatizar\b|\binteligencia artificial\b|\bchatbot\b|\bassistente virtual\b/,
+  );
+  const wantsSpecificSolution = matches(
+    combined,
+    /\bsite\b|\bwebsite\b|\bcatalogo\b|\bloja virtual\b|\becommerce\b|\blanding\b|\bportfolio\b|\bpdv\b|\bestoque\b|\bbalcao\b/,
+  );
+  if (wantsAutomation && !wantsSpecificSolution) {
+    return "personalizado";
+  }
+  if (matches(combined, /\bagendamentos?\b|\bagendar\b|\bagendas?\b|\bmarcar horarios?\b/)) {
     return "agendamento";
   }
   if (matches(combined, /\bpdv\b|\bestoque\b|\bcaixa\b|\bbalcao\b/)) {
@@ -495,11 +590,15 @@ function detectFocus(combined: string, latest: string, domain: AssistantDomain):
     if (matches(combined, /\bvender\b|\bvendas?\b|\bprodutos\b/)) return "catalogo";
     return "site-institucional";
   }
-  if (matches(combined, /\bpersonalizado\b|\bsob medida\b|\bferramenta\b/)) {
+  if (
+    matches(
+      combined,
+      /\bpersonalizado\b|\bsob medida\b|\bferramenta\b/,
+    )
+  ) {
     return "personalizado";
   }
 
-  const equipment = detectEquipment(combined);
   if (equipment === "celular") return "celular";
   if (equipment === "notebook") return "notebook";
   if (equipment === "desktop") return "desktop";
@@ -523,17 +622,8 @@ export function extractProfile(userMessages: string[]): AssistantProfile {
   const latest = normalizeText(latestRaw);
 
   const detectedDomain = detectDomain(combined, latest).domain;
-  let equipment = detectEquipment(combined);
-
-  // Quando a mensagem cita mais de um tipo de equipamento (por exemplo, a
-  // opção inicial "computadores e celulares"), não presumimos qual é o alvo.
-  const latestMentionsMobile =
-    /\bcelular(es)?\b|\bsmartphones?\b|\biphone\b|\bandroid\b|\baparelho\b/.test(latest);
-  const latestMentionsComputer =
-    /\bcomputador(es)?\b|\bdesktop\b|\bpc\b|\bnotebooks?\b|\blaptops?\b|\bnotes?\b/.test(latest);
-  if (latestMentionsMobile && latestMentionsComputer) equipment = null;
-
-  const detectedFocus = detectFocus(combined, latest, detectedDomain);
+  const { equipment, ambiguous: equipmentAmbiguous, model: resolvedModel } = resolveEquipment(valid);
+  const detectedFocus = detectFocus(combined, latest, detectedDomain, equipment);
 
   let domain = detectedDomain;
   if (
@@ -546,10 +636,10 @@ export function extractProfile(userMessages: string[]): AssistantProfile {
   const focus = detectedFocus;
   const businessType = detectBusinessType(combined, latest);
   const phoneBrand = detectPhoneBrand(combined);
-  const detectedModel = detectPhoneModel(latestRaw) ?? detectPhoneModel(combinedRaw);
+  const detectedModel = resolvedModel ?? detectPhoneModel(latestRaw) ?? detectPhoneModel(combinedRaw);
   const model =
     detectedModel ??
-    (equipment === "celular" && phoneModelUnknown(combined, latest)
+    ((equipment === "celular" || equipmentAmbiguous) && phoneModelUnknown(combined, latest)
       ? phoneBrand
         ? `Não informado (${phoneBrand})`
         : "Não informado"
@@ -559,20 +649,61 @@ export function extractProfile(userMessages: string[]): AssistantProfile {
   const salesChannel = detectSalesChannel(combined);
   const goal = detectGoal(domain, focus, combined);
   const name = detectName(combinedRaw);
-
-  const wantsScheduling = matches(
-    combined,
-    /\bagendamento\b|\bagendar\b|\bagenda\b|\bmarcar horario\b|\bhorarios disponiveis\b/,
+  const operatingSystem = matches(combined, /\bwindows 11\b/) ? "Windows 11"
+    : matches(combined, /\bwindows 10\b/) ? "Windows 10"
+    : matches(combined, /\bwindows 7\b/) ? "Windows 7"
+    : matches(combined, /\bios\b|\biphone\b/) ? "iOS"
+    : matches(combined, /\bandroid\b/) ? "Android"
+    : undefined;
+  const ageMatch = combined.match(
+    /\b(?:equipamento|celular|notebook|computador)\b.{0,30}\b(\d+\s*(?:ano|anos|mes|meses))\b/i,
   );
+  const equipmentAge = ageMatch?.[1];
+  const technicalHistory =
+    matches(combined, /\bja passou por manutencao\b|\bconsertou\b|\breparo anterior\b|\breformaram\b/)
+      ? "Reparo ou manutenção anterior relatado"
+      : undefined;
+  const urgency = matches(combined, /\burgente\b|\bhj\b|\bhoje\b|\bo mais rapido possivel\b/)
+    ? "Alta"
+    : undefined;
+
+  const automationContext = matches(
+    combined,
+    /\bautomacao\b|\bautomatizar\b|\binteligencia artificial\b|\bchatbot\b|\bassistente virtual\b/,
+  );
+  const explicitScheduling = matches(
+    combined,
+    /\bagendamentos?\b|\bagendar\b|\bmarcar horarios?\b|\bhorarios disponiveis\b/,
+  );
+  const wantsScheduling =
+    matches(
+      combined,
+      /\bagendamentos?\b|\bagendar\b|\bagendas?\b|\bmarcar horarios?\b|\bhorarios disponiveis\b/,
+    ) &&
+    (!automationContext || explicitScheduling);
   const showcaseChoice = matches(
     combined,
-    /\bso apresentar\b|\bapenas apresentar\b|\bsomente apresentar\b|\bso divulgar\b|\bapenas divulgar\b|\bsem agendamento\b|\bnao quero agendamento\b|\bfacilitar o contato\b|\bapresentar os servicos\b/,
+    /\bso apresentar\b|\bapenas apresentar\b|\bsomente apresentar\b|\bso divulgar\b|\bapenas divulgar\b|\bsem agendamentos?\b|\bnao quero agendamentos?\b|\bfacilitar o contato\b|\bapresentar os servicos\b/,
   );
   const hasSite = matches(combined, /\bja tenho (um )?site\b|\bmeu site\b|\btenho site\b/);
 
   const symptomDetail = DETAIL_PATTERNS.some((pattern) => pattern.test(combined))
     ? "informado"
     : undefined;
+
+  const onsetMatch = combinedRaw.match(
+    /(há?\s*\d+\s*(?:dia|dias|semana|semanas|mês|meses)|desde\s+(?:hoje|ontem|segunda|terça|quarta|quinta|sexta|sábado|domingo)|faz\s*\d+\s*(?:dia|dias|semana|semanas|mês|meses)|começou[^.,;]{0,40}|comecou[^.,;]{0,40}|iniciou[^.,;]{0,40})/i,
+  );
+  const problemSince = onsetMatch ? excerpt(onsetMatch[0], 80) : undefined;
+
+  const dataAtRisk = matches(
+    combined,
+    /\b(perdi|perder|risco de perder|sem backup|nao tenho backup|arquivos importantes|fotos importantes|documentos importantes|preciso de backup)\b/,
+  )
+    ? "Possível risco de perda de dados"
+    : matches(combined, /\b(ja tenho backup|tenho backup|backup feito)\b/)
+      ? "Backup informado"
+      : undefined;
 
   const substantive = valid
     .filter((message) => message.length >= 15)
@@ -583,17 +714,25 @@ export function extractProfile(userMessages: string[]): AssistantProfile {
     focus,
     goal,
     equipment,
+    equipmentAmbiguous,
     businessType,
     phoneBrand,
     model,
     symptom,
     symptomDetail,
+    problemSince,
+    dataAtRisk,
     needs,
     salesChannel,
     wantsScheduling,
+    automation: automationContext,
     showcaseChoice,
     hasSite,
     name,
+    operatingSystem,
+    equipmentAge,
+    technicalHistory,
+    urgency,
     needSummary: excerpt(redactPII(substantive ?? latestRaw), 260),
   };
 }
@@ -617,7 +756,16 @@ export function detectQuestionFlags(current: string): QuestionFlags {
         text,
       ),
     isInfo:
-      /\b(como funciona|o que inclui|o que esta incluido|quais servicos|quais sao os servicos|voces fazem|voces oferecem|voces consertam|voces atendem|voces vendem|me explica)\b/.test(
+      /\b(como funciona|o que inclui|o que esta incluido|quais servicos|quais sao os servicos|voces fazem|voces oferecem|voces consertam|voces atendem|voces vendem|me explica|me fala|me conte|quero saber|gostaria de saber|saber mais|falar sobre|como e o|como seria)\b/.test(
+        text,
+      ),
+    isPrivacy:
+      /\b(privacidade|lgpd|dados pessoais)\b/.test(text) ||
+      /\b(meus|meu|nossos|nossas) dados\b/.test(text) ||
+      /\b(minhas|nossas|a minha|a nossa) conversas?\b.{0,40}\b(guardam|salvam|armazenam|ficam|compartilham)\b/.test(
+        text,
+      ) ||
+      /\b(guardam|salvam|armazenam|compartilham)\b.{0,40}\b(conversa|conversas|historico|dados)\b/.test(
         text,
       ),
   };
@@ -631,6 +779,23 @@ function askEquipment(): Guidance {
     quickReplies: ["Computador desktop", "Notebook", "Celular"],
     focus: "diagnostico",
     reason: "technical-equipment-missing",
+  };
+}
+
+function askAmbiguousEquipment(profile: AssistantProfile): Guidance {
+  const model =
+    profile.model && !profile.model.startsWith("Não informado") ? profile.model : undefined;
+
+  if (!model) {
+    return askEquipment();
+  }
+
+  return {
+    kind: "ask",
+    question: `O ${model} é um celular, mas você também citou notebook e computador. Qual desses equipamentos devo considerar no atendimento?`,
+    quickReplies: [model, "Notebook", "Computador desktop"],
+    focus: "diagnostico",
+    reason: "technical-equipment-ambiguous",
   };
 }
 
@@ -702,6 +867,26 @@ function askSymptom(equipment: AssistantEquipment): Guidance {
 }
 
 function askTechnicalDetail(profile: AssistantProfile): Guidance {
+  if (
+    matches(
+      profile.needSummary,
+      /\bestufad|\binchad|\bfumaca|\bfaisc|\bqueimad|\bliquido\b|\bagua\b/,
+    )
+  ) {
+    return {
+      kind: "ask",
+      question:
+        "Isso exige cautela: interrompa o uso e, somente se puder fazer isso com segurança, desconecte da energia ou não use o aparelho. Não abra, não pressione componentes e não tente carregar. Como ocorreu o problema?",
+      quickReplies: [
+        "O aparelho está desconectado",
+        "Não foi possível desconectar com segurança",
+        "Houve contato com líquido",
+      ],
+      focus: profile.focus,
+      reason: "technical-safety-confirmation",
+    };
+  }
+
   if (profile.symptom === "formatação") {
     return {
       kind: "ask",
@@ -867,6 +1052,82 @@ export function buildGuidance(
 ): Guidance {
   const current = normalizeText(currentMessage);
 
+  if (
+    /\b(estufad[a-z]*|inchad[a-z]*|fumaca|faiscas?|queimad[a-z]*|derramou liquido|caiu na agua|molhado)\b/.test(
+      current,
+    )
+  ) {
+    return {
+      kind: "ask",
+      question:
+        "Interrompa o uso. Se puder fazer isso com segurança, desconecte da energia e não tente abrir, carregar ou pressionar o aparelho ou a bateria. Como ocorreu o problema?",
+      quickReplies: [
+        "O aparelho está desconectado",
+        "Não foi possível desconectar com segurança",
+        "Houve contato com líquido",
+      ],
+      focus: profile.focus ?? "celular",
+      reason: "technical-safety",
+    };
+  }
+
+  const asksToBuyComputer =
+    /\b(quero comprar|pretendo comprar|procuro|busco)\b.{0,30}\b(computador|notebook|celular)\b/.test(
+      current,
+    );
+  if (asksToBuyComputer) {
+    return {
+      kind: "ask",
+      question:
+        "Você quer assistência técnica para um equipamento que já possui ou procura desenvolver algum sistema ou solução para sua empresa?",
+      quickReplies: [
+        "Assistência técnica",
+        "Desenvolvimento de site",
+        "Desenvolvimento de sistema",
+      ],
+      focus: profile.focus,
+      reason: "purchase-ambiguity",
+    };
+  }
+
+  const asksPhysicalProductSale =
+    /\b(vende|vendem|venda|comercializam|compro|quero comprar|tem a venda)\b.{0,40}\b(computador|notebook|celular|impressora|televisao|tv|carro|moto|roupa|perfume|comida|produto fisico)\b/.test(
+      current,
+    );
+  if (asksPhysicalProductSale) {
+    return {
+      kind: "answer",
+      question:
+        "Meu atendimento é direcionado às soluções tecnológicas da CODE_PH. Atualmente, a CODE_PH não trabalha com venda desse tipo de produto físico, mas temos assistência técnica para notebooks, computadores e celulares, além de sites e sistemas. Quer conhecer alguma dessas soluções?",
+      quickReplies: [
+        "Assistência técnica",
+        "Criar um site",
+        "Criar um sistema",
+      ],
+      focus: profile.focus,
+      reason: "out-of-scope-product",
+    };
+  }
+
+  const asksUnrelatedGeneralTopic =
+    /\b(clima|tempo hoje|receita|filme|musica|futebol|noticias|noticia|politica|piada|conversa fiada)\b/.test(
+      current,
+    );
+  if (asksUnrelatedGeneralTopic && profile.domain === "indefinido") {
+    return {
+      kind: "answer",
+      question:
+        "Meu atendimento é voltado aos serviços de tecnologia da CODE_PH e direcionado às soluções tecnológicas da empresa. Convido você a conhecer nossa assistência técnica, nossos sites e nossos sistemas. Posso ajudar com algum deles?",
+      quickReplies: [
+        "Assistência técnica",
+        "Criar um site",
+        "Criar um sistema",
+      ],
+      focus: null,
+      reason: "out-of-scope-general",
+    };
+  }
+
   if (flags.isGreeting && current.split(" ").filter(Boolean).length <= 3) {
     return {
       kind: "greeting",
@@ -898,6 +1159,23 @@ export function buildGuidance(
       quickReplies: [],
       reason: "goodbye",
     };
+  }
+
+  // Dúvidas de privacidade são respondidas na hora, sem desviar para o
+  // diagnóstico do negócio e sem pedir dados pessoais.
+  if (flags.isPrivacy) {
+    return {
+      kind: "answer",
+      quickReplies: [],
+      focus: profile.focus,
+      reason: "privacy-question",
+    };
+  }
+
+  // Quando mais de um equipamento é citado, confirmar qual será atendido evita
+  // recomendar diagnóstico ou preço para o aparelho errado.
+  if (profile.domain === "assistencia" && profile.equipmentAmbiguous) {
+    return askAmbiguousEquipment(profile);
   }
 
   // Para celular, o atendimento só avança depois que o visitante informa o

@@ -13,7 +13,7 @@ export default function ContactSection() {
         <div className="grid gap-10 lg:grid-cols-[1fr_440px] lg:gap-16">
           <div className="min-w-0">
             <SectionHeading
-              index="03"
+              index="08"
               label="CONTATO"
               title="Fale com a CODE_PH"
               description="Envie uma mensagem descrevendo o que precisa. Para valores, monte o orçamento e a mensagem chega já organizada."

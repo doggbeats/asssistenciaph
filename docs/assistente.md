@@ -1,9 +1,10 @@
 # Assistente virtual da CODE_PH
 
-Assistente de atendimento com recuperação de conhecimento (RAG) integrado ao site
-institucional. Ele entende a necessidade do visitante, faz uma pergunta por vez,
-consulta a base pública da CODE_PH, recomenda a solução mais aderente e encaminha
-para o WhatsApp com uma mensagem de orçamento.
+O PH é o assistente virtual comercial da CODE_PH. Ele atende de forma
+profissional, cordial, consultiva e objetiva, com recuperação de conhecimento
+(RAG) integrado ao site institucional. Entende a necessidade do visitante, faz
+uma pergunta por vez, consulta a base pública da CODE_PH, recomenda a solução
+mais aderente e encaminha para o WhatsApp com uma mensagem de orçamento.
 
 O assistente não substitui a equipe: não confirma preço, prazo, garantia ou
 disponibilidade. Quando a base não sustenta uma resposta, ele informa que a equipe
@@ -34,6 +35,26 @@ Principais decisões:
   fundamentadas.
 - **Sem persistência de conversa:** o histórico fica no estado do navegador e é
   enviado a cada requisição apenas para dar contexto.
+
+## Persona e regras do PH
+
+O comportamento comercial e de atendimento está em
+`lib/assistant/prompt.ts`, na constante `ASSISTANT_SYSTEM_PROMPT`. A persona
+define identidade, serviços da CODE_PH, objetivo, etapas de atendimento,
+triagem técnica, levantamento de projetos, regras comerciais, restrições,
+contexto da conversa, formato das respostas e atendimento fora do escopo.
+
+Como o provedor de IA é opcional, as regras que precisam valer sem provedor
+também vivem no motor determinístico:
+
+- `lib/assistant/intent.ts`: extração de perfil (inclusive início do problema e
+  risco de perda de dados), perguntas de qualificação e recusas fora do escopo;
+- `lib/assistant/engine.ts`: redação das respostas locais, recomendações técnicas
+  sem diagnóstico definitivo e resumo enviado ao WhatsApp;
+- `lib/assistant/labels.ts`: saudação e textos compartilhados com a interface.
+
+Ao alterar a persona, mantenha os quatro arquivos acima consistentes e rode
+`npm test`.
 
 ## Estrutura de arquivos
 

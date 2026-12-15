@@ -1,12 +1,33 @@
 import type { Metadata } from "next";
 import DotGridBackground from "@/components/home/DotGridBackground";
 import QuoteBuilder from "@/components/orcamento/QuoteBuilder";
+import { socialImage } from "@/data/site";
 import { serviceCategories } from "@/data/services";
+
+const pageDescription =
+  "Selecione os serviços que você precisa, veja o valor estimado na hora e envie sua solicitação pelo WhatsApp. Orçamento de assistência técnica e soluções digitais da CODE_PH.";
 
 export const metadata: Metadata = {
   title: "Monte seu orçamento",
-  description:
-    "Selecione os serviços que você precisa, veja o valor estimado na hora e envie sua solicitação pelo WhatsApp.",
+  description: pageDescription,
+  alternates: {
+    canonical: "/orcamento",
+  },
+  openGraph: {
+    title: "Monte seu orçamento — CODE_PH",
+    description: pageDescription,
+    url: "/orcamento",
+    siteName: "CODE_PH",
+    locale: "pt_BR",
+    type: "website",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Monte seu orçamento — CODE_PH",
+    description: pageDescription,
+    images: [socialImage],
+  },
 };
 
 export default function OrcamentoPage() {
@@ -23,7 +44,10 @@ export default function OrcamentoPage() {
         className="relative overflow-hidden border-b border-ink-line bg-ink text-white"
       >
         <div aria-hidden="true" className="tech-grid pointer-events-none absolute inset-0" />
-        <DotGridBackground className="pointer-events-none absolute inset-0 opacity-90" />
+        <DotGridBackground
+          interactive={false}
+          className="pointer-events-none absolute inset-0 opacity-90"
+        />
 
         <div className="relative mx-auto max-w-6xl px-5 py-14 md:py-16">
           <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">

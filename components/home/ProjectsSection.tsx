@@ -24,7 +24,7 @@ function ProjectCard({ project, position }: { project: Project; position: number
           >
             <Image
               src={hover && project.hoverImage ? project.hoverImage : project.image}
-              alt={`Captura de tela do projeto ${project.name}`}
+              alt={`Imagem de apresentação do projeto ${project.name}${project.category ? ` — ${project.category}` : ""}`}
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-contain object-center p-1"
@@ -38,7 +38,7 @@ function ProjectCard({ project, position }: { project: Project; position: number
           >
             <Image
               src={hover && project.hoverImage ? project.hoverImage : project.image}
-              alt={`Captura de tela do projeto ${project.name}`}
+              alt={`Imagem de apresentação do projeto ${project.name}${project.category ? ` — ${project.category}` : ""}`}
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-contain object-center p-1"
@@ -134,10 +134,10 @@ export default function ProjectsSection() {
       <div className="mx-auto max-w-6xl px-5">
         <Reveal>
           <SectionHeading
-            index="02"
-            label="SITES E SISTEMAS"
-            title="Sites e Sistemas da CODE_PH"
-            description="Trabalhos entregues, com o problema que cada um resolveu."
+            index="04"
+            label="PROJETOS REALIZADOS"
+            title="Projetos realizados pela CODE_PH"
+            description="Sites, sistemas e catálogos entregues, com o problema que cada um resolveu."
           />
         </Reveal>
 

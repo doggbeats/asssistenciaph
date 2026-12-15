@@ -92,7 +92,20 @@ export const projects: Project[] = [
     image: "/agendamento.jpg",
     hoverImage: "/agendamentosss.jpg",
    
-  
+
   },
-  
+
+  {
+    id: "brasa-pao-delivery",
+    name: "Brasa & Pão — Cardápio digital com tele-entrega",
+    category: "Cardápio digital · Delivery",
+    description:
+      "Cardápio digital para hamburgueria com ofertas, sacola, pedidos e tele-entrega, com o pedido finalizado pelo WhatsApp.",
+    problem:
+      "Reunir cardápio, preços, ofertas e pedido em um único link: o cliente escolhe os itens, monta a sacola e envia o pedido pelo WhatsApp, reduzindo a troca de mensagens e centralizando a tele-entrega.",
+    link: "https://cardapiooo-seven.vercel.app/",
+    image: "/brasa-pao-cardapio.png",
+    hoverImage: "/brasa-pao-banner.jpg",
+  },
+
 ];

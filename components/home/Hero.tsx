@@ -17,16 +17,39 @@ const stats = [
 
 const businessSolutions = [
   {
-    name: "Catálogo digital",
-    description: "para quem vende pelo WhatsApp.",
+    name: "Criação de sites",
+    description: "sites institucionais, profissionais e páginas de vendas.",
   },
   {
-    name: "Sistema de gestão",
-    description: "para quem precisa controlar estoque e vendas.",
+    name: "Desenvolvimento de aplicações",
+    description:
+      "aplicações web personalizadas para atender às necessidades do seu negócio.",
   },
   {
-    name: "Sistema de agendamento",
-    description: "para barbearias, salões e profissionais autônomos.",
+    name: "Sistemas de gestão",
+    description: "controle de estoque, vendas e processos comerciais.",
+  },
+  {
+    name: "Catálogos e lojas digitais",
+    description: "apresentação de produtos e integração com WhatsApp.",
+  },
+  {
+    name: "Sistemas de agendamento",
+    description: "organização de horários e atendimentos.",
+  },
+  {
+    name: "Inteligência artificial",
+    description:
+      "integração de IA em aplicações, assistentes virtuais, automação de atendimento e otimização de processos.",
+  },
+  {
+    name: "Automação de processos",
+    description: "soluções para reduzir tarefas manuais e melhorar a produtividade.",
+  },
+  {
+    name: "Assistência técnica",
+    description:
+      "diagnóstico, manutenção e suporte para computadores, notebooks e celulares.",
   },
 ];
 
@@ -84,17 +107,19 @@ export default function Hero() {
               className="hero-enter mt-5 max-w-xl text-[16px] leading-relaxed text-neutral-400 md:text-[17px]"
               style={enter(200)}
             >
-              Assistência técnica para computadores e celulares e desenvolvimento de
-              soluções digitais para facilitar a gestão do seu negócio.
+              Desenvolvemos sites, aplicações web, sistemas personalizados e soluções com
+              inteligência artificial para empresas e profissionais que desejam modernizar
+              seus negócios, automatizar processos e melhorar resultados. Também oferecemos
+              assistência técnica para computadores, notebooks e celulares.
             </p>
 
             <p
               className="hero-enter mt-7 font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500"
               style={enter(260)}
             >
-              Soluções para o seu negócio
+              Nossas soluções
             </p>
-            <ul className="hero-enter mt-3 grid max-w-xl gap-2.5 sm:grid-cols-2" style={enter(310)}>
+            <ul className="hero-enter mt-3 grid max-w-2xl gap-2.5 sm:grid-cols-2" style={enter(310)}>
               {businessSolutions.map((item) => (
                 <li
                   key={item.name}

@@ -20,6 +20,8 @@ interface DotGridBackgroundProps {
   scaleOnHover?: number;
   baseOpacity?: number;
   enableRevolve?: boolean;
+  /** Quando false, a grade fica estática e ignora o ponteiro do mouse. */
+  interactive?: boolean;
   className?: string;
 }
 
@@ -93,6 +95,7 @@ export default function DotGridBackground({
   scaleOnHover = 2,
   baseOpacity = 0.22,
   enableRevolve = true,
+  interactive = true,
   className,
 }: DotGridBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -291,15 +294,19 @@ export default function DotGridBackground({
 
     resize();
 
-    target.addEventListener("pointermove", onPointerMove, { passive: true });
-    target.addEventListener("pointerleave", onPointerLeave);
+    if (interactive) {
+      target.addEventListener("pointermove", onPointerMove, { passive: true });
+      target.addEventListener("pointerleave", onPointerLeave);
+    }
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersection.disconnect();
-      target.removeEventListener("pointermove", onPointerMove);
-      target.removeEventListener("pointerleave", onPointerLeave);
+      if (interactive) {
+        target.removeEventListener("pointermove", onPointerMove);
+        target.removeEventListener("pointerleave", onPointerLeave);
+      }
     };
   }, [
     baseOpacity,
@@ -308,6 +315,7 @@ export default function DotGridBackground({
     dotSpacing,
     enableRevolve,
     impactRadius,
+    interactive,
     orbitSpeed,
     scaleOnHover,
   ]);

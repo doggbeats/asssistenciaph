@@ -37,16 +37,28 @@ export interface AssistantProfile {
   focus: AssistantFocus;
   goal: AssistantGoal;
   equipment: AssistantEquipment;
+  /** Mais de um tipo de equipamento foi citado; não presumir qual será atendido. */
+  equipmentAmbiguous?: boolean;
   businessType?: string;
   /** Marca do celular, quando identificada. */
   phoneBrand?: string;
   /** Modelo do celular informado pelo visitante; "Não informado" quando ele não sabe. */
   model?: string;
+  operatingSystem?: string;
+  equipmentAge?: string;
+  technicalHistory?: string;
+  urgency?: string;
   symptom?: string;
   symptomDetail?: string;
+  /** Quando o visitante informou que o problema começou. */
+  problemSince?: string;
+  /** Indicação de risco de perda de dados ou situação de backup. */
+  dataAtRisk?: string;
   needs: string[];
   salesChannel?: string;
   wantsScheduling: boolean;
+  /** O visitante pediu automação ou IA; prioriza soluções personalizadas. */
+  automation: boolean;
   showcaseChoice: boolean;
   hasSite: boolean;
   name?: string;

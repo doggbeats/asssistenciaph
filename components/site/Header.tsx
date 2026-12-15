@@ -7,6 +7,16 @@ import { usePathname } from "next/navigation";
 import { navLinks } from "@/data/site";
 import { cn } from "@/lib/cn";
 
+type NavLink = (typeof navLinks)[number];
+
+function isHighlighted(link: NavLink) {
+  return "highlight" in link && link.highlight === true;
+}
+
+function isExternal(link: NavLink) {
+  return "external" in link && link.external === true;
+}
+
 export default function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -38,14 +48,16 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
-            className={cn(
-              "border-b-2 py-1 font-mono text-[11.5px] uppercase tracking-[0.12em] transition-colors",
-              link.href === "/orcamento"
-                ? "border-transparent bg-ink px-3 text-white hover:bg-ink-soft hover:shadow-[0_0_0_3px_rgba(57,255,20,0.35)]"
-                : pathname === link.href
-                  ? "border-neon text-ink"
-                  : "border-transparent text-neutral-500 hover:border-neutral-300 hover:text-ink",
-            )}
+              target={isExternal(link) ? "_blank" : undefined}
+              rel={isExternal(link) ? "noopener noreferrer" : undefined}
+              className={cn(
+                "border-b-2 py-1 font-mono text-[11.5px] uppercase tracking-[0.12em] transition-colors",
+                isHighlighted(link)
+                  ? "border-transparent bg-ink px-3 text-white hover:bg-ink-soft hover:shadow-[0_0_0_3px_rgba(57,255,20,0.35)]"
+                  : pathname === link.href
+                    ? "border-neon text-ink"
+                    : "border-transparent text-neutral-500 hover:border-neutral-300 hover:text-ink",
+              )}
             >
               {link.label}
             </Link>
@@ -100,9 +112,11 @@ export default function Header() {
                 <Link
                   href={link.href}
                   onClick={() => setOpen(false)}
+                  target={isExternal(link) ? "_blank" : undefined}
+                  rel={isExternal(link) ? "noopener noreferrer" : undefined}
                   className={cn(
                     "flex min-h-12 items-center justify-between border-b border-line border-l-2 pl-3 font-mono text-[12.5px] uppercase tracking-[0.1em]",
-                    link.href === "/orcamento"
+                    isHighlighted(link)
                       ? "border-l-transparent bg-ink px-3 text-white"
                       : pathname === link.href
                         ? "border-l-neon text-ink"

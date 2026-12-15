@@ -268,6 +268,15 @@ export function excerpt(value: string, maxLength = 420): string {
   if (clean.length <= maxLength) return clean;
 
   const cut = clean.slice(0, maxLength);
+  const lastSentence = Math.max(
+    cut.lastIndexOf(". "),
+    cut.lastIndexOf("! "),
+    cut.lastIndexOf("? "),
+  );
+  if (lastSentence > maxLength * 0.5) {
+    return cut.slice(0, lastSentence + 1).trim();
+  }
+
   const lastSpace = cut.lastIndexOf(" ");
   return `${cut.slice(0, lastSpace > 0 ? lastSpace : maxLength).trim()}…`;
 }
