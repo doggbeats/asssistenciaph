@@ -3,10 +3,8 @@ import HeroBackdrop from "@/components/home/HeroBackdrop";
 import { brand } from "@/data/site";
 import {
   countTotalServices,
-  getHighlightRows,
   serviceCategories,
 } from "@/data/services";
-import { formatBRL } from "@/lib/format";
 
 const stats = [
   { value: String(serviceCategories.length).padStart(2, "0"), label: "categorias" },
@@ -55,32 +53,14 @@ const businessSolutions = [
 
 const enter = (delay: number) => ({ animationDelay: `${delay}ms` });
 
-function highlightPrice(priceType: string, price?: number) {
-  if (priceType === "evaluation" || price === undefined) {
-    return <span className="text-neutral-500">sob avaliação</span>;
-  }
-
-  return (
-    <>
-      {priceType === "from" && (
-        <span className="mr-1.5 font-normal uppercase tracking-[0.08em] text-neutral-500">
-          a partir de
-        </span>
-      )}
-      <span className="tabular">{formatBRL(price)}</span>
-    </>
-  );
-}
-
 export default function Hero() {
-  const rows = getHighlightRows();
 
   return (
     <section id="inicio" className="relative scroll-mt-20 overflow-hidden bg-ink text-white">
       <HeroBackdrop />
 
       <div className="relative mx-auto max-w-6xl px-5 pt-16 md:pt-24 lg:pt-28">
-        <div className="grid gap-14 lg:grid-cols-[1fr_384px] lg:items-start lg:gap-12">
+        <div className="max-w-4xl">
           <div className="min-w-0">
             <p
               className="hero-enter flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500"
@@ -140,7 +120,7 @@ export default function Hero() {
             <div className="hero-enter mt-10 flex flex-col gap-3 sm:flex-row" style={enter(370)}>
               <Link
                 href="/orcamento"
-                className="budget-btn inline-flex h-13 items-center justify-center bg-neon px-7 text-[15px] font-semibold text-black hover:bg-neon-deep"
+                className="budget-btn inline-flex h-13 items-center justify-center bg-neon px-7 text-[15px] font-semibold text-white hover:bg-neon-deep"
               >
                 Montar orçamento
               </Link>
@@ -153,49 +133,6 @@ export default function Hero() {
             </div>
           </div>
 
-          <div
-            className="hero-enter border border-ink-line bg-black/60 backdrop-blur-sm"
-            style={enter(220)}
-          >
-            <div className="flex items-center justify-between border-b border-ink-line px-4 py-3">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-neutral-500">
-                Tabela de referência
-              </span>
-              <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-neutral-400">
-                <span aria-hidden="true" className="inline-block h-1.5 w-1.5 bg-neon" />
-                online
-              </span>
-            </div>
-
-            <ul className="divide-y divide-ink-line">
-              {rows.map((row) => (
-                <li
-                  key={row.label}
-                  className="flex items-baseline justify-between gap-4 px-4 py-3.5"
-                >
-                  <span className="text-[13.5px] leading-snug text-neutral-300">
-                    {row.label}
-                  </span>
-                  <span className="shrink-0 font-mono text-[13.5px] font-semibold text-white">
-                    {highlightPrice(row.priceType, row.price)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <Link
-              href="/orcamento"
-              className="flex items-center justify-between border-t border-ink-line px-4 py-4 font-mono text-[12.5px] text-neutral-400 transition-colors hover:text-neon"
-            >
-              <span>
-                &gt; montar orçamento
-                <span aria-hidden="true" className="cursor-blink ml-0.5 text-neon">
-                  _
-                </span>
-              </span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
         </div>
 
         <div

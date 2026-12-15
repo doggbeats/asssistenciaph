@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/data/site";
@@ -28,19 +27,13 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:h-[72px]">
         <Link
           href="/#inicio"
-          aria-label="CODE_PH — início"
+          aria-label="CODE_PH - início"
           onClick={() => setOpen(false)}
           className="group flex items-center"
         >
-          <Image
-            src="/logo.jpg"
-            alt="CODE_PH — Assistência Técnica & Soluções Digitais"
-            width={1600}
-            height={413}
-            loading="eager"
-            fetchPriority="high"
-            className="h-9 w-auto origin-left transition-transform duration-300 ease-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06] md:h-11"
-          />
+          <span className="font-mono text-[22px] font-bold tracking-tight text-ink transition-transform duration-300 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04] md:text-[26px]">
+            {"</>"}
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
@@ -53,7 +46,7 @@ export default function Header() {
               className={cn(
                 "border-b-2 py-1 font-mono text-[11.5px] uppercase tracking-[0.12em] transition-colors",
                 isHighlighted(link)
-                  ? "border-transparent bg-ink px-3 text-white hover:bg-ink-soft hover:shadow-[0_0_0_3px_rgba(57,255,20,0.35)]"
+                  ? "border-transparent bg-ink px-3 text-white hover:bg-ink-soft hover:shadow-[0_0_0_3px_rgba(59,130,246,0.35)]"
                   : pathname === link.href
                     ? "border-neon text-ink"
                     : "border-transparent text-neutral-500 hover:border-neutral-300 hover:text-ink",

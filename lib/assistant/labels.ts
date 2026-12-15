@@ -1,4 +1,4 @@
-import type { KnowledgeCategory } from "@/data/knowledge";
+﻿import type { KnowledgeCategory } from "@/data/knowledge";
 
 /**
  * Rótulos e textos compartilhados entre servidor e interface.
@@ -25,7 +25,7 @@ export const INITIAL_OPTIONS = [
 ];
 
 export const ASSISTANT_GREETING =
-  "Olá! Seja bem-vindo à CODE_PH! 👋\n\nSou o PH, assistente virtual da CODE_PH. Como posso ajudar você hoje?";
+  "Olá! Seja bem-vindo à CODE_PH! 🌙\n\nSou a Lua, assistente virtual da CODE_PH. Como posso ajudar você hoje?";
 
 export const ASSISTANT_PRIVACY_NOTE =
   "Não envie senhas, dados bancários ou documentos por aqui.";

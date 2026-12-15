@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import SectionHeading from "@/components/home/SectionHeading";
 import PriceTag from "@/components/ui/PriceTag";
@@ -61,6 +62,17 @@ function ServiceList({
               <span className="tabular mt-1 shrink-0 font-mono text-[11px] text-neutral-400">
                 {String(position + 1).padStart(2, "0")}
               </span>
+              {item.image && (
+                <div className="relative mt-0.5 hidden h-16 w-24 shrink-0 overflow-hidden border border-line bg-mist sm:block md:h-20 md:w-28">
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    sizes="112px"
+                    className="object-cover transition duration-300 hover:scale-[1.03]"
+                  />
+                </div>
+              )}
               <div className="min-w-0">
                 <p className="text-[15.5px] font-medium leading-snug text-ink">
                   {item.name}

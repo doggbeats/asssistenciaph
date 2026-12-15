@@ -1,10 +1,11 @@
-import { CelestialOrrery } from "@/components/ui/celestial-orrery";
+﻿import { CelestialOrrery } from "@/components/ui/celestial-orrery";
+import { WakeGlyph } from "@/components/ui/background-ascii-wake";
 
 /**
  * Fundo do hero.
  *
- * Camadas estáticas: brilho ambiente, grade ampla, órbitas decorativas e
- * vinheta. Nenhuma camada reage ao ponteiro do mouse.
+ * Camadas: brilho ambiente, grade ampla, campo ASCII interativo, órbitas
+ * decorativas e vinheta.
  */
 export default function HeroBackdrop() {
   return (
@@ -14,6 +15,7 @@ export default function HeroBackdrop() {
     >
       <div className="hero-ambient" />
       <div className="hero-grid-far" />
+      <WakeGlyph className="pointer-events-auto absolute inset-0 text-white/45" />
       <CelestialOrrery />
       <div className="hero-vignette" />
     </div>

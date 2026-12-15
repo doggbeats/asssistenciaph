@@ -87,7 +87,7 @@ function parseColor(raw: string, el: Element): Rgb {
  * sem a dependência `framer` e com correções de performance e acessibilidade.
  */
 export default function DotGridBackground({
-  dotColor = "#39ff14",
+  dotColor = "#3b82f6",
   dotSize = 2.4,
   dotSpacing = 26,
   orbitSpeed = 1.2,

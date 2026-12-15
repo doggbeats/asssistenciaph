@@ -676,7 +676,7 @@ export default function AssistantWidget() {
             showModelPicker={false}
             threadClassName="min-h-0 flex-1"
             autoFocus={focusInputOnOpen}
-            assistantName="PH"
+            assistantName="Lua"
             assistantIcon={<PHCharacter size={18} />}
             className={cn("h-full min-h-0 max-h-none")}
           />

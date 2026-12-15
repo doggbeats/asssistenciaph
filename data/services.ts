@@ -4,6 +4,7 @@ export interface ServiceItem {
   id: string;
   name: string;
   detail: string;
+  image?: string;
   featuresTitle?: string;
   features?: string[];
   priceType: PriceType;
@@ -31,127 +32,97 @@ export interface ServiceCategory {
 const desktopItems: ServiceItem[] = [
   {
     id: "desktop-backup",
-    name: "Backup  & Recuperação de Dados",
-    detail: "Cópia de documentos, fotos e programas em um dispositivo indicado pelo cliente.",
-    priceType: "evaluation",
+    name: "Backup & Recuperao de Dados",
+    image: "https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=800&q=80",
+    detail:
+      "Cpia de documentos, fotos e programas em um dispositivo indicado pelo cliente. O valor depende da quantidade de dados (GB).",
+    priceType: "from",
+    price: 60,
     quantity: true,
     available: true,
   },
   {
     id: "desktop-diagnostico",
-    name: "Diagnóstico de problemas",
-    detail: "Identificação da causa de travamentos, desligamentos, erros e falhas.",
-    priceType: "from",
+    name: "Diagn�stico de problemas",
+    image: "https://images.unsplash.com/photo-1588702547919-26089e690ecc?auto=format&fit=crop&w=800&q=80",
+    detail: "Identificao da causa de travamentos, desligamentos, erros e falhas.",
+    priceType: "fixed",
     price: 60,
     quantity: true,
     available: true,
   },
-  {
-    id: "desktop-formatacao-completa",
-    name: "Formatação Completa (Com Backup até 100GB)",
-    detail:
-      "Salvamento prévio de arquivos, instalação limpa do Windows, retorno dos dados do cliente e utilitários essenciais.",
-    priceType: "evaluation",
-    quantity: true,
-    available: true,
-  },
+
   {
     id: "desktop-formatacao",
-    name: "Formatação Completa (Sem Backup)",
+    name: "Formata��o Completa (Sem Backup)",
+    image: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?auto=format&fit=crop&w=800&q=80",
     detail:
-      "Instalação limpa do Windows com drivers e atualizações, Pacote Office, Adobe Reader, WinRAR e outros programas essenciais.",
-    priceType: "evaluation",
+      "Instalao limpa do Windows com drivers e atualizaes, Pacote Office, Adobe Reader, Google Chrome, antivrus e outros programas essenciais.",
+    priceType: "fixed",
+    price: 130,
     quantity: true,
     available: true,
   },
   {
     id: "desktop-programas",
-    name: "Instalação e configuração de programas",
-    detail: "Office, navegadores, antivírus, leitores de PDF e o que você precisar. Ajustes de inicialização, contas, impressora, rede e preferências do usuário.",
-    priceType: "evaluation",
-    quantity: true,
-    available: true,
-  },
-  {
-    id: "desktop-manutencao",
-    name: "Manutenção completa",
-    detail: "Aspiração de poeira, limpeza de ventoinhas, troca de pasta térmica do processador e higienização externa.",
-    priceType: "evaluation",
-    quantity: true,
-    available: true,
-  },
-  {
-    id: "desktop-upgrade-formatacao",
-    name: "Upgrade SSD + formatação completa",
+    name: "Instalao e configura��o de programas",
+    image: "https://images.unsplash.com/photo-1607706189992-eae578626c86?auto=format&fit=crop&w=800&q=80",
     detail:
-      "Instalação do SSD com formatação completa do Windows, drivers, Pacote Office, Adobe Reader e demais programas essenciais. Peça não inclusa.",
-    priceType: "evaluation",
+      "Office, navegadores, antivrus, leitores de PDF e o que voc precisar. Ajustes de inicializao, contas, impressora, rede e preferncias do usurio.",
+    priceType: "fixed",
+    price: 80,
     quantity: true,
     available: true,
   },
+
 ];
 
 const notebookItems: ServiceItem[] = [
   {
     id: "notebook-backup",
-    name: "Backup & Recuperação de Dados",
-    detail: "Cópia de documentos, fotos e programas em um dispositivo indicado pelo cliente.",
-    priceType: "evaluation",
-    quantity: true,
-    available: true,
-  },
-  {
-    id: "notebook-diagnostico",
-    name: "Diagnóstico de problemas",
-    detail: "Identificação da causa de travamentos, desligamentos, erros e falhas.",
+    name: "Backup & Recuperao de Dados",
+    image: "https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=800&q=80",
+    detail:
+      "Cpia de documentos, fotos e programas em um dispositivo indicado pelo cliente. O valor depende da quantidade de dados (GB).",
     priceType: "from",
     price: 60,
     quantity: true,
     available: true,
   },
   {
-    id: "notebook-formatacao-completa",
-    name: "Formatação Completa (Com Backup até 100GB)",
-    detail:
-      "Salvamento prévio de arquivos, instalação limpa do Windows, retorno dos dados do cliente e utilitários essenciais.",
-    priceType: "evaluation",
+    id: "notebook-diagnostico",
+    name: "Diagn�stico de problemas",
+    image: "https://images.unsplash.com/photo-1588702547919-26089e690ecc?auto=format&fit=crop&w=800&q=80",
+    detail: "Identificao da causa de travamentos, desligamentos, erros e falhas.",
+    priceType: "fixed",
+    price: 60,
     quantity: true,
     available: true,
   },
+
   {
     id: "notebook-formatacao",
-    name: "Formatação Completa (sem Backup)",
+    name: "Formata��o Completa (Sem Backup)",
+    image: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?auto=format&fit=crop&w=800&q=80",
     detail:
-      "Instalação limpa do Windows com drivers e atualizações, Pacote Office, Adobe Reader, WinRAR e outros programas essenciais.",
-    priceType: "evaluation",
+      "Instalao limpa do Windows com drivers e atualizaes, Pacote Office, Adobe Reader, Google Chrome, antivrus e outros programas essenciais.",
+    priceType: "fixed",
+    price: 130,
     quantity: true,
     available: true,
   },
   {
     id: "notebook-programas",
-    name: "Instalação e configuração de programas",
-    detail: "Office, navegadores, antivírus, leitores de PDF e o que você precisar. Ajustes de inicialização, contas, impressora, rede e preferências do usuário.",
-    priceType: "evaluation",
-    quantity: true,
-    available: true,
-  },
-  {
-    id: "notebook-manutencao",
-    name: "Manutenção completa",
-    detail: "Aspiração de poeira, limpeza de ventoinhas, troca de pasta térmica do processador e higienização externa.",
-    priceType: "evaluation",
-    quantity: true,
-    available: true,
-  },
-  {
-    id: "notebook-upgrade-formatacao",
-    name: "Upgrade SSD + formatação completa",
+    name: "Instalao e configura��o de programas",
+    image: "https://images.unsplash.com/photo-1607706189992-eae578626c86?auto=format&fit=crop&w=800&q=80",
     detail:
-      "Instalação do SSD com formatação completa do Windows, drivers, Pacote Office, Adobe Reader e demais programas essenciais. Peça não inclusa.",
-    priceType: "evaluation",
+      "Office, navegadores, antivrus, leitores de PDF e o que voc precisar. Ajustes de inicializao, contas, impressora, rede e preferncias do usurio.",
+    priceType: "fixed",
+    price: 80,
     quantity: true,
     available: true,
   },
+
 ];
 
 export const serviceCategories: ServiceCategory[] = [
@@ -159,26 +130,20 @@ export const serviceCategories: ServiceCategory[] = [
     id: "computadores",
     name: "Desktop & Notebooks",
     summary:
-      "Formatação, manutenção, upgrades e configuração de desktops e notebooks.",
+      "Formatação, manuten��o, upgrades e configuração de desktops e notebooks.",
     groups: [
       {
         id: "desktop",
         name: "Desktop e Notebooks",
-        hint: "PC de mesa, all in one e computadores gamer.",
+        hint: "PC de mesa, notebooks e computadores gamer.",
         items: desktopItems,
-      },
-      {
-        id: "notebook",
-        name: "Notebooks",
-        hint: "Notebooks de qualquer marca, com ou sem inicialização.",
-        items: notebookItems,
       },
     ],
   },
   {
     id: "celulares",
     name: "Celulares",
-    summary: "Diagnóstico, formatação, manutenção e configuração de aparelhos.",
+    summary: "Diagn�stico, formatação, manuten��o e configura��o de aparelhos.",
     groups: [
       {
         id: "celular",
@@ -187,7 +152,7 @@ export const serviceCategories: ServiceCategory[] = [
         items: [
           {
             id: "cel-diagnostico",
-            name: "Diagnóstico",
+            name: "Diagn�stico",
             detail: "Verificação do aparelho para identificar a origem do problema.",
             priceType: "evaluation",
             quantity: true,
@@ -202,8 +167,8 @@ export const serviceCategories: ServiceCategory[] = [
             available: true,
           },
           {
-            id: "cel-configuracao",
-            name: "Configuração",
+            id: "cel-configura��o",
+            name: "Configurao",
             detail: "Contas, notificações, backup, Wi-Fi e transferência de dados.",
             priceType: "evaluation",
             quantity: false,
@@ -219,8 +184,8 @@ export const serviceCategories: ServiceCategory[] = [
             available: true,
           },
           {
-            id: "cel-manutencao",
-            name: "Manutenção",
+            id: "cel-manuten��o",
+            name: "Manuteno",
             detail: "Limpeza de conectores, revisão geral e pequenos reparos.",
             priceType: "evaluation",
             quantity: false,
@@ -228,8 +193,8 @@ export const serviceCategories: ServiceCategory[] = [
           },
           {
             id: "cel-aplicativos",
-            name: "Instalação e configuração de aplicativos",
-            detail: "Instalação, atualização e ajuste dos aplicativos do dia a dia.",
+            name: "Instalao e configura��o de aplicativos",
+            detail: "Instalao, atualização e ajuste dos aplicativos do dia a dia.",
             priceType: "evaluation",
             quantity: true,
             available: true,
@@ -295,12 +260,12 @@ const highlightRows: Array<{
   price?: number;
 }> = [
   {
-    label: "Diagnóstico de desktop",
+    label: "Diagn�stico de desktop",
     categoryId: "computadores",
     itemId: "desktop-diagnostico",
   },
   {
-    label: "Diagnóstico de notebook",
+    label: "Diagn�stico de notebook",
     categoryId: "computadores",
     itemId: "notebook-diagnostico",
   },
